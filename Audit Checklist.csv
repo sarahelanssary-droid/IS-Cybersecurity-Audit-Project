@@ -1,0 +1,37 @@
+﻿Item ID,Checklist Item,Audit Question
+AC-01,Every user has their own unique account; no shared logins.,"Does every workforce member who accesses systems holding patient data (ePHI) log in with a unique user ID, with no shared or generic accounts?"
+AC-02,Users prove their identity with multi-factor authentication.,"Is multi-factor authentication (MFA) enforced for remote access, administrator accounts and access to the EHR?"
+AC-03,Access to patient data is granted by role and limited to what the job needs.,"Is access to ePHI granted through a documented approval process, based on job role and the principle of least privilege?"
+AC-04,Access is removed as soon as someone leaves the organization.,Are accounts and access rights disabled on the same day a workforce member's employment or contract ends?
+AC-05,Clinicians can reach patient data in an emergency through a controlled break-glass procedure.,Is there a documented and tested emergency access procedure for obtaining ePHI when normal access is not available?
+AC-06,Physical access to server rooms and equipment is restricted.,"Is physical access to data centres, server rooms and network cabinets limited to authorized staff and logged?"
+NW-01,Firewalls protect the network boundary and allow only needed traffic.,"Are firewalls in place at every internet and site boundary, with rules that deny by default and are reviewed regularly?"
+NW-02,Medical devices and clinical systems are separated from office and guest networks.,"Is the network segmented so that medical devices, clinical systems, office IT and guest Wi-Fi are in separate zones?"
+NW-03,"Remote access goes through a secure, encrypted channel.",Is all remote access by staff and third parties routed through an encrypted VPN or an equivalent secure gateway?
+NW-04,Wireless networks are encrypted and guest Wi-Fi is isolated.,"Do staff wireless networks use strong encryption (WPA2-Enterprise or WPA3), and is guest Wi-Fi isolated from internal systems?"
+NW-05,Network activity is monitored to detect attacks.,"Is network traffic monitored (e.g., IDS/IPS, SIEM alerts) so that suspicious activity is detected and reviewed?"
+NW-06,An up-to-date network diagram and data-flow map exists.,"Is there a current network diagram that shows where ePHI flows between systems, sites and external parties?"
+AV-01,"All hardware, including medical devices, is listed in an inventory.","Is there a complete and current inventory of hardware (servers, workstations, mobile devices, medical devices) with an owner for each?"
+AV-02,Installed software is inventoried and unauthorized software is blocked.,"Is there an inventory of approved software, and are users prevented from installing unauthorized applications?"
+AV-03,A formal security risk analysis is performed and kept up to date.,Has an accurate and thorough risk analysis covering all systems that hold ePHI been completed within the last 12 months?
+AV-04,Systems are scanned regularly for vulnerabilities.,"Are vulnerability scans run at least monthly on servers, workstations and network devices, and are the results tracked?"
+AV-05,Security patches are applied within defined deadlines.,"Is there a patch management process with deadlines (e.g., critical patches within 14 days), including a plan for medical devices that cannot be patched?"
+AV-06,Anti-malware protection runs on all endpoints and servers.,"Is endpoint protection (anti-malware) installed, updated and actively monitored on all workstations and servers?"
+IR-01,A documented incident response plan exists and people know their roles.,"Is there a written incident response plan that defines roles, the steps for containment and recovery, and how incidents are documented?"
+IR-02,System activity is logged and the logs are reviewed.,"Are audit logs enabled on systems that contain ePHI, kept for a defined period and reviewed regularly?"
+IR-03,Staff are trained to recognize and report security incidents.,"Do all workforce members, including management, receive security awareness training and know how to report a suspected incident?"
+IR-04,Patient data is backed up and the backups are protected.,"Are ePHI systems backed up on a defined schedule, with at least one copy stored offline or in an immutable form?"
+IR-05,Disaster recovery and emergency-mode procedures keep critical care running.,"Are there documented disaster recovery and emergency-mode (downtime) procedures, with recovery time targets for critical clinical systems?"
+IR-06,Recovery plans and backups are tested.,"Are contingency plans and backup restores tested at least once a year, and are the plans updated afterwards?"
+DP-01,Patient data stored on systems and devices is encrypted.,"Is ePHI encrypted at rest on servers, databases, laptops, mobile devices and backups?"
+DP-02,Patient data is encrypted when it is sent over networks.,"Is ePHI encrypted in transit, both internally and externally (e.g., TLS 1.2 or higher for portals, email and system interfaces)?"
+DP-03,Patient data is protected from improper change or destruction.,"Are there controls to prevent or detect unauthorized alteration or deletion of ePHI (e.g., change history, integrity checks, restricted delete rights)?"
+DP-04,Old devices and media are securely wiped or destroyed.,Is there a procedure for securely erasing or destroying hardware and media that held ePHI before disposal or re-use?
+DP-05,The organization knows where its sensitive data is and classifies it.,"Is there an inventory of where ePHI is stored and processed, and is information classified by sensitivity?"
+DP-06,Removable media and portable devices with patient data are controlled.,"Are there rules that control the use and movement of USB drives, portable disks and other media that contain ePHI?"
+VN-01,All vendors are known and ranked by how critical they are.,"Is there a current list of all third parties that access systems or ePHI, ranked by criticality?"
+VN-02,A signed agreement is in place with every vendor that handles patient data.,"Is a written business associate agreement (or equivalent contract) signed with every vendor that creates, receives, maintains or transmits ePHI?"
+VN-03,Vendor contracts require security controls and incident reporting.,Do vendor contracts include security requirements and an obligation to report security incidents and breaches to the organization?
+VN-04,Vendors are security-checked before they are hired.,Is a security assessment performed before a new vendor is given access to systems or ePHI?
+VN-05,Vendor security is monitored during the contract.,"Are critical vendors re-assessed regularly, and is their access to systems monitored?"
+VN-06,"When a contract ends, vendor access is removed and data is returned or destroyed.",Is there an offboarding process that removes vendor access and confirms the return or destruction of ePHI when a contract ends?
