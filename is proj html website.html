@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedNova Cybersecurity Audit Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an audit dossier. A navy engagement band carries the client and the live status tiles;
+   below it a domain rail on the side and expandable item rows, each with a severity stripe.
+   The report view is a print-ready roadmap with a risk-by-urgency matrix. */
+:root {
+  --band: #0d2838;  --band-ink: #f2f7fa;  --band-muted: #a9c0cd;  --band-line: #244558;
+  --bg: #edf1f4;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --ink: #14212b;
+  --muted: #566572;
+  --line: #d6dee5;
+  --accent: #0c7480;
+  --accent-soft: #dff1f2;
+  --high: #c62828;  --high-ink: #ffffff;  --high-soft: #fde5e3;
+  --med: #f5b81c;   --med-ink: #3a2900;   --med-soft: #fff3c7;
+  --low: #2e7d4f;   --low-ink: #ffffff;   --low-soft: #e0f3e7;
+  --shadow: 0 1px 2px rgba(13, 40, 56, .06), 0 4px 14px rgba(13, 40, 56, .06);
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --band: #0a1b26; --band-ink: #eef4f7; --band-muted: #9bb2bf; --band-line: #1f3a4a;
+    --bg: #0f171d; --surface: #18222a; --surface-2: #1e2a33; --ink: #e6edf2; --muted: #9dabb6; --line: #2d3a45;
+    --accent: #5ec4cf; --accent-soft: #15353b;
+    --high: #ff7469; --high-ink: #2a0806; --high-soft: #3d1c1a; --med: #ffcc4d; --med-ink: #2e2100; --med-soft: #3a2f0d; --low: #6fcf93; --low-ink: #06240f; --low-soft: #163324;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --band: #0a1b26; --band-ink: #eef4f7; --band-muted: #9bb2bf; --band-line: #1f3a4a;
+  --bg: #0f171d; --surface: #18222a; --surface-2: #1e2a33; --ink: #e6edf2; --muted: #9dabb6; --line: #2d3a45;
+  --accent: #5ec4cf; --accent-soft: #15353b;
+  --high: #ff7469; --high-ink: #2a0806; --high-soft: #3d1c1a; --med: #ffcc4d; --med-ink: #2e2100; --med-soft: #3a2f0d; --low: #6fcf93; --low-ink: #06240f; --low-soft: #163324;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+svg { display: block; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Engagement band ---------- */
+.band { background: var(--band); color: var(--band-ink); padding-bottom: 64px;
+  background-image: linear-gradient(var(--band-line) 1px, transparent 1px), linear-gradient(90deg, var(--band-line) 1px, transparent 1px);
+  background-size: 44px 44px; background-position: -1px -1px; }
+.band-inner { background: linear-gradient(90deg, var(--band) 30%, transparent 140%); }
+[dir="rtl"] .band-inner { background: linear-gradient(270deg, var(--band) 30%, transparent 140%); }
+.top-row { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; padding: 28px 0 30px; flex-wrap: wrap; }
+.eyebrow { font-size: 13px; color: var(--band-muted); font-weight: 500; }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.15; margin-top: 0; letter-spacing: -.01em; }
+[dir="rtl"] h1 { letter-spacing: 0; line-height: 1.35; }
+.client { color: var(--band-muted); font-size: 15px; max-width: 70ch; margin: 12px 0 0; }
+.client strong { color: var(--band-ink); font-weight: 600; }
+.std-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.std-pill { border: 1px solid var(--band-line); background: rgba(255,255,255,.05); color: var(--band-ink); border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 500; direction: ltr; }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 8px 14px; font-size: 14px; font-weight: 500; transition: border-color .15s, color .15s, background .15s; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+.band .btn { background: transparent; border-color: var(--band-muted); color: var(--band-ink); }
+.band .btn:hover { background: rgba(255,255,255,.1); color: var(--band-ink); border-color: var(--band-ink); }
+.band .btn.solid { background: var(--band-ink); color: var(--band); border-color: var(--band-ink); font-weight: 600; }
+
+/* ---------- Status tiles ---------- */
+.summary { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 14px; margin-top: -46px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 14px; }
+.stat .n { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .l { font-size: 13px; color: var(--muted); }
+.stat .k { font-size: 14.5px; font-weight: 600; }
+.stat.u0 { border-top: 3px solid var(--high); } .stat.u1 { border-top: 3px solid var(--med); } .stat.u2 { border-top: 3px solid var(--low); }
+.stat.u0 .n, .stat.u1 .n, .stat.u2 .n { min-width: 54px; text-align: center; padding: 6px 10px; border-radius: 9px; }
+.stat.u0 .n { background: var(--high); color: var(--high-ink); } .stat.u1 .n { background: var(--med); color: var(--med-ink); } .stat.u2 .n { background: var(--low); color: var(--low-ink); }
+.ring { flex: none; }
+.ring circle { fill: none; stroke-width: 6; }
+.ring .track { stroke: var(--line); }
+.ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .3s; }
+.ring text { font-size: 13px; font-weight: 700; fill: var(--ink); font-family: var(--font-body); }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 6px; margin-top: 22px; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: none; padding: 11px 16px; font-weight: 600; font-size: 15px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab .pill { display: inline-block; min-width: 22px; text-align: center; margin-inline-start: 6px; padding: 0 6px; border-radius: 999px; background: var(--line); color: var(--ink); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+main { padding: 28px 0 56px; }
+
+/* ---------- Checklist layout ---------- */
+.layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 28px; align-items: start; }
+.rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; }
+.rail-title { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 10px 6px; }
+[dir="rtl"] .rail-title, [dir="rtl"] .field-label { letter-spacing: 0; font-size: 13.5px; }
+.dom { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; text-align: start; border: 1px solid transparent; background: none; border-radius: 9px; padding: 8px 10px; width: 100%; }
+.dom:hover { background: var(--surface); }
+.dom[aria-pressed="true"] { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+.dom-ico { width: 34px; height: 34px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.dom-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dom-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.dom-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mini { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; display: flex; }
+.mini i { display: block; height: 100%; background: var(--accent); }
+
+.toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+.switch { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+.btn.ghost { background: none; padding: 6px 12px; font-size: 13.5px; }
+
+.domain { margin-top: 30px; }
+.domain:first-child { margin-top: 0; }
+.domain-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.domain-head h2 { font-size: 19px; font-weight: 700; line-height: 1.3; }
+.domain-head p { margin: 1px 0 0; font-size: 13.5px; color: var(--muted); }
+.domain-head .count { margin-inline-start: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Item card ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-inline-start: 5px solid var(--muted); border-radius: 10px; box-shadow: var(--shadow); }
+.card.rH { border-inline-start-color: var(--high); } .card.rM { border-inline-start-color: var(--med); } .card.rL { border-inline-start-color: var(--low); }
+.card.done { border-inline-start-color: var(--accent); }
+.card.done .tldr { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.card-head { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 6px; }
+.check { flex: none; width: 40px; height: 40px; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; }
+.check span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+.check:hover span { border-color: var(--accent); background: var(--accent-soft); }
+.check svg { width: 13px; height: 13px; fill: none; stroke: var(--surface); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.card.done .check span { background: var(--accent); border-color: var(--accent); }
+.card.done .check svg { opacity: 1; }
+.toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; border: 0; background: none; text-align: start; padding: 8px 6px; border-radius: 8px; }
+.toggle-main { flex: 1; min-width: 0; }
+.iid { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+.tldr { display: block; font-size: 16.5px; font-weight: 600; line-height: 1.35; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.badge { font-size: 12.5px; font-weight: 600; border-radius: 5px; padding: 2px 8px; position: relative; white-space: nowrap; }
+.badge.rH, .badge.u0 { background: var(--high); color: var(--high-ink); }
+.badge.rM, .badge.u1 { background: var(--med); color: var(--med-ink); }
+.badge.rL, .badge.u2 { background: var(--low); color: var(--low-ink); }
+.badge.ok { background: var(--accent-soft); color: var(--accent); }
+.badge[data-tip] { cursor: help; }
+[data-tip]:hover::after, [data-tip]:focus::after {
+  content: attr(data-tip); position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 5;
+  background: var(--ink); color: var(--bg); font-weight: 400; font-size: 12.5px; line-height: 1.4; text-align: start;
+  padding: 7px 10px; border-radius: 6px; width: max-content; max-width: 250px; white-space: normal;
+}
+.chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.card.open .chev { transform: rotate(180deg); }
+
+.card-body { display: none; border-top: 1px solid var(--line); padding: 18px 20px 18px; }
+.card.open .card-body { display: block; }
+.body-grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 26px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+.field + .field { margin-top: 16px; }
+.question { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; font-size: 16px; font-weight: 500; }
+.card ol { margin: 0; padding: 0; list-style: none; counter-reset: a; display: flex; flex-direction: column; gap: 7px; }
+.card ol li { counter-increment: a; display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+.card ol li::before { content: counter(a); width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.meta { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 14px; align-self: start; }
+.meta .field + .field { margin-top: 13px; }
+.meta .val { font-size: 14px; font-weight: 500; }
+.refs { display: flex; flex-direction: column; gap: 6px; }
+.ref { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 9px; font-size: 13px; direction: ltr; text-align: left; transition: border-color .15s; }
+.ref:hover { border-color: var(--accent); }
+.ref:hover .ref-go { color: var(--accent); }
+.ref b { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.ref-go { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.card-foot { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.note { flex: 1 1 280px; }
+.note label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.note textarea { display: block; width: 100%; min-height: 40px; height: 40px; resize: vertical; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2); padding: 8px 10px; font-size: 14px; }
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 26px; text-align: center; color: var(--muted); background: var(--surface); }
+
+/* ---------- Report ---------- */
+.report-head { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 18px; }
+.report-head h2 { font-size: 22px; font-weight: 700; }
+.report-head p { margin: 5px 0 0; color: var(--muted); font-size: 14.5px; max-width: 66ch; }
+.report-top { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; box-shadow: var(--shadow); }
+.panel h3 { font-size: 14.5px; font-weight: 600; margin-bottom: 10px; }
+.matrix { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 0; font-size: 13px; }
+.matrix th { background: none; padding: 2px 4px; font-size: 12px; font-weight: 600; color: var(--muted); border: 0; text-align: center; }
+.matrix th.row { text-align: start; white-space: nowrap; }
+.matrix td { border: 0; border-radius: 6px; text-align: center; padding: 9px 4px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.matrix td.s0 { background: var(--high); color: var(--high-ink); }
+.matrix td.s1 { background: var(--med); color: var(--med-ink); }
+.matrix td.s2 { background: var(--low); color: var(--low-ink); }
+.matrix td.zero { background: var(--surface-2); color: var(--muted); font-weight: 500; }
+.dbar { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 30px; gap: 10px; align-items: center; font-size: 13.5px; padding: 4px 0; }
+.dbar .track { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; display: flex; }
+.dbar .track i { display: block; height: 100%; }
+.dbar .track .h { background: var(--high); } .dbar .track .m { background: var(--med); } .dbar .track .w { background: var(--low); }
+.dbar .tot { font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-inline-end: 5px; background: var(--c); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+table.roadmap { border-collapse: collapse; width: 100%; min-width: 940px; font-size: 14px; }
+.roadmap th, .roadmap td { text-align: start; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+.roadmap th { font-size: 12.5px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+.roadmap tr:last-child td { border-bottom: 0; }
+.roadmap td.num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); }
+.roadmap td ul { margin: 0; padding-inline-start: 18px; }
+.roadmap td .iid { display: block; }
+.roadmap td .gap { font-weight: 600; }
+.roadmap td .std { direction: ltr; unicode-bidi: isolate; display: block; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.roadmap td em { display: block; margin-top: 4px; color: var(--muted); }
+.group-row td { font-weight: 700; font-size: 13.5px; }
+.group-row td { color: var(--ink); }
+.group-row td::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-inline-end: 8px; background: var(--c); }
+.group-row.g0 td { background: var(--high-soft); --c: var(--high); }
+.group-row.g1 td { background: var(--med-soft); --c: var(--med); }
+.group-row.g2 td { background: var(--low-soft); --c: var(--low); }
+
+/* ---------- Modal ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(6, 16, 23, .6); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 20; }
+.overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 12px; max-width: 640px; width: 100%; max-height: 86vh; overflow: auto; border: 1px solid var(--line); }
+.modal-top { background: var(--band); color: var(--band-ink); padding: 18px 24px; border-radius: 12px 12px 0 0; }
+.modal-top h3 { font-size: 18px; font-weight: 600; }
+.modal-top .cite { display: inline-block; margin-top: 6px; font-family: var(--font-mono); font-size: 13px; direction: ltr; unicode-bidi: isolate; color: var(--band-muted); }
+.modal-body { padding: 18px 24px 20px; }
+.modal blockquote { margin: 8px 0 14px; padding: 13px 15px; background: var(--surface-2); border-inline-start: 4px solid var(--accent); border-radius: 6px; direction: ltr; text-align: left; font-size: 15.5px; }
+.modal p { margin: 10px 0; font-size: 14.5px; }
+.modal .lbl { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 0; }
+.modal .hint { color: var(--muted); }
+.modal a.src { display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 7px; padding: 7px 13px; font-weight: 600; font-size: 14px; text-decoration: none; }
+.modal a.src:hover { background: var(--accent-soft); }
+.modal dl { margin: 0; }
+.modal dt { font-weight: 600; margin-top: 12px; }
+.modal dt:first-child { margin-top: 0; }
+.modal dd { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
+.modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+footer { color: var(--muted); font-size: 13px; padding: 18px 0 40px; border-top: 1px solid var(--line); }
+footer p { margin: 4px 0; max-width: 90ch; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .rail { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .rail-title { display: none; }
+  .dom { width: auto; grid-template-columns: 1fr; border-color: var(--line); background: var(--surface); padding: 6px 12px; border-radius: 999px; }
+  .dom-ico, .dom-meta { display: none; }
+  .dom[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .body-grid, .report-top { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 26px; }
+  .summary { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .summary .stat.prog { grid-column: 1 / -1; }
+  .stat { padding: 10px 12px; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .stat.prog { flex-direction: row; align-items: center; gap: 12px; }
+  .stat .n { font-size: 24px; }
+  .toggle { flex-wrap: wrap; }
+  .badges { justify-content: flex-start; width: 100%; }
+  .chev { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  .band .top-actions, .tabs, .report-actions, footer, #view-checklist, .std-row { display: none !important; }
+  #view-report { display: block !important; }
+  body { background: #fff; color: #000; font-size: 10.5pt; }
+  .band { background: none; color: #000; padding-bottom: 0; } .band-inner { background: none; }
+  .eyebrow, .client, .client strong { color: #333; } .top-row { padding: 0 0 10px; }
+  .summary { margin-top: 0; } .stat, .panel, .table-wrap { box-shadow: none; }
+  .table-wrap { border: 0; overflow: visible; } table.roadmap { min-width: 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-inner">
+    <div class="wrap">
+      <div class="top-row">
+        <div>
+          <h1 data-i="title"></h1>
+          <p class="client"><strong data-i="clientName"></strong> <span data-i="clientDesc"></span></p>
+          <div class="std-row">
+            <span class="std-pill">HIPAA Security Rule</span>
+            <span class="std-pill">NIST CSF 2.0</span>
+            <span class="std-pill">ISO/IEC 27001:2022</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="btn-theme" type="button"></button>
+          <button class="btn" id="btn-glossary" type="button" data-i="glossaryBtn"></button>
+          <button class="btn solid" id="btn-lang" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="summary" id="summary"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-checklist" type="button" data-view="checklist"></button>
+    <button class="tab" role="tab" id="tab-report" type="button" data-view="report"></button>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="view-checklist">
+    <div class="layout">
+      <nav class="rail" id="rail" aria-label="Functional domains"></nav>
+      <div>
+        <div class="toolbar">
+          <button class="btn ghost" id="btn-expand" type="button"></button>
+          <label class="switch" for="show-done"><input type="checkbox" id="show-done"><span data-i="showDone"></span></label>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </section>
+  <section id="view-report" hidden>
+    <div class="report-head">
+      <div>
+        <h2 data-i="reportTitle"></h2>
+        <p data-i="reportIntro"></p>
+      </div>
+      <div class="top-actions report-actions">
+        <button class="btn" id="btn-copy" type="button" data-i="copyBtn"></button>
+        <button class="btn" id="btn-print" type="button" data-i="printBtn" hidden></button>
+        <button class="btn" id="btn-reset" type="button" data-i="resetBtn"></button>
+      </div>
+    </div>
+    <div id="report"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p data-i="foot1"></p>
+  <p data-i="foot2"></p>
+  <p id="team"></p>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* ============================================================
+   CHECKLIST DATA
+   Every reference below was checked against the official source:
+   - HIPAA Security Rule: 45 CFR Part 164, Subpart C (ecfr.gov)
+   - NIST Cybersecurity Framework 2.0: NIST CSWP 29, Appendix A
+   - ISO/IEC 27001:2022 Annex A (control number + title only)
+   ============================================================ */
+
+const DOMAINS = [
+  { id: "AC", en: "Access Control & Identity Management", ar: "التحكم في الوصول وإدارة الهوية",
+    den: "Permissions for systems, networks and physical facilities.", dar: "صلاحيات الوصول إلى الأنظمة والشبكات والمرافق." },
+  { id: "NW", en: "Network & Infrastructure Security", ar: "أمن الشبكات والبنية التحتية",
+    den: "Firewalls, segmentation, wireless networks and remote access.", dar: "جدران الحماية وتقسيم الشبكة والشبكات اللاسلكية والوصول عن بُعد." },
+  { id: "AV", en: "Asset & Vulnerability Management", ar: "إدارة الأصول والثغرات",
+    den: "Inventory of hardware and software, risk analysis and patching.", dar: "جرد الأجهزة والبرمجيات وتحليل المخاطر وسدّ الثغرات." },
+  { id: "IR", en: "Incident Response & Business Continuity", ar: "الاستجابة للحوادث واستمرارية الأعمال",
+    den: "Detection, response, backup, recovery and continuity of care.", dar: "الكشف والاستجابة والنسخ الاحتياطي والاستعادة واستمرارية الرعاية." },
+  { id: "DP", en: "Data Protection & Encryption", ar: "حماية البيانات والتشفير",
+    den: "Safeguarding patient data at rest, in transit and at disposal.", dar: "حماية بيانات المرضى أثناء التخزين والنقل وعند الإتلاف." },
+  { id: "VN", en: "Vendor & Supply Chain Risk", ar: "مخاطر المورّدين وسلسلة التوريد",
+    den: "Security of third parties that handle systems or patient data.", dar: "أمن الأطراف الخارجية التي تتعامل مع الأنظمة أو بيانات المرضى." }
+];
+
+/* ---------- Standards references ---------- */
+const H = (sec, para, text) => ({ std: "HIPAA", sec, para, text });
+const C = (id, text) => ({ std: "CSF", id, text });
+const I = (id, title) => ({ std: "ISO", id, title });
+
+const REFS = {
+  // 45 CFR 164.308 Administrative safeguards
+  H308a1iiA: H("164.308", "(a)(1)(ii)(A)", "Risk analysis (Required). Conduct an accurate and thorough assessment of the potential risks and vulnerabilities to the confidentiality, integrity, and availability of electronic protected health information held by the covered entity or business associate."),
+  H308a1iiB: H("164.308", "(a)(1)(ii)(B)", "Risk management (Required). Implement security measures sufficient to reduce risks and vulnerabilities to a reasonable and appropriate level to comply with § 164.306(a)."),
+  H308a1iiD: H("164.308", "(a)(1)(ii)(D)", "Information system activity review (Required). Implement procedures to regularly review records of information system activity, such as audit logs, access reports, and security incident tracking reports."),
+  H308a3iiC: H("164.308", "(a)(3)(ii)(C)", "Termination procedures (Addressable). Implement procedures for terminating access to electronic protected health information when the employment of, or other arrangement with, a workforce member ends or as required by determinations made as specified in paragraph (a)(3)(ii)(B) of this section."),
+  H308a4iiB: H("164.308", "(a)(4)(ii)(B)", "Access authorization (Addressable). Implement policies and procedures for granting access to electronic protected health information, for example, through access to a workstation, transaction, program, process, or other mechanism."),
+  H308a5i: H("164.308", "(a)(5)(i)", "Standard: Security awareness and training. Implement a security awareness and training program for all members of its workforce (including management)."),
+  H308a5iiB: H("164.308", "(a)(5)(ii)(B)", "Protection from malicious software (Addressable). Procedures for guarding against, detecting, and reporting malicious software."),
+  H308a6ii: H("164.308", "(a)(6)(ii)", "Implementation specification: Response and reporting (Required). Identify and respond to suspected or known security incidents; mitigate, to the extent practicable, harmful effects of security incidents that are known to the covered entity or business associate; and document security incidents and their outcomes."),
+  H308a7iiA: H("164.308", "(a)(7)(ii)(A)", "Data backup plan (Required). Establish and implement procedures to create and maintain retrievable exact copies of electronic protected health information."),
+  H308a7iiB: H("164.308", "(a)(7)(ii)(B)", "Disaster recovery plan (Required). Establish (and implement as needed) procedures to restore any loss of data."),
+  H308a7iiC: H("164.308", "(a)(7)(ii)(C)", "Emergency mode operation plan (Required). Establish (and implement as needed) procedures to enable continuation of critical business processes for protection of the security of electronic protected health information while operating in emergency mode."),
+  H308a7iiD: H("164.308", "(a)(7)(ii)(D)", "Testing and revision procedures (Addressable). Implement procedures for periodic testing and revision of contingency plans."),
+  H308b3: H("164.308", "(b)(3)", "Implementation specifications: Written contract or other arrangement (Required). Document the satisfactory assurances required by paragraph (b)(1) or (b)(2) of this section through a written contract or other arrangement with the business associate that meets the applicable requirements of § 164.314(a)."),
+  // 45 CFR 164.310 Physical safeguards
+  H310a1: H("164.310", "(a)(1)", "Standard: Facility access controls. Implement policies and procedures to limit physical access to its electronic information systems and the facility or facilities in which they are housed, while ensuring that properly authorized access is allowed."),
+  H310d1: H("164.310", "(d)(1)", "Standard: Device and media controls. Implement policies and procedures that govern the receipt and removal of hardware and electronic media that contain electronic protected health information into and out of a facility, and the movement of these items within the facility."),
+  H310d2i: H("164.310", "(d)(2)(i)", "Disposal (Required). Implement policies and procedures to address the final disposition of electronic protected health information, and/or the hardware or electronic media on which it is stored."),
+  // 45 CFR 164.312 Technical safeguards
+  H312a2i: H("164.312", "(a)(2)(i)", "Unique user identification (Required). Assign a unique name and/or number for identifying and tracking user identity."),
+  H312a2ii: H("164.312", "(a)(2)(ii)", "Emergency access procedure (Required). Establish (and implement as needed) procedures for obtaining necessary electronic protected health information during an emergency."),
+  H312a2iv: H("164.312", "(a)(2)(iv)", "Encryption and decryption (Addressable). Implement a mechanism to encrypt and decrypt electronic protected health information."),
+  H312b: H("164.312", "(b)", "Standard: Audit controls. Implement hardware, software, and/or procedural mechanisms that record and examine activity in information systems that contain or use electronic protected health information."),
+  H312c1: H("164.312", "(c)(1)", "Standard: Integrity. Implement policies and procedures to protect electronic protected health information from improper alteration or destruction."),
+  H312d: H("164.312", "(d)", "Standard: Person or entity authentication. Implement procedures to verify that a person or entity seeking access to electronic protected health information is the one claimed."),
+  H312e1: H("164.312", "(e)(1)", "Standard: Transmission security. Implement technical security measures to guard against unauthorized access to electronic protected health information that is being transmitted over an electronic communications network."),
+  H312e2i: H("164.312", "(e)(2)(i)", "Integrity controls (Addressable). Implement security measures to ensure that electronically transmitted electronic protected health information is not improperly modified without detection until disposed of."),
+  H312e2ii: H("164.312", "(e)(2)(ii)", "Encryption (Addressable). Implement a mechanism to encrypt electronic protected health information whenever deemed appropriate."),
+  // 45 CFR 164.314 Organizational requirements
+  H314a2iC: H("164.314", "(a)(2)(i)(C)", "Business associate contracts. The contract must provide that the business associate will— […] (C) Report to the covered entity any security incident of which it becomes aware, including breaches of unsecured protected health information as required by § 164.410."),
+
+  // NIST CSF 2.0 (NIST CSWP 29), Appendix A: CSF Core
+  "PR.AA-01": C("PR.AA-01", "Identities and credentials for authorized users, services, and hardware are managed by the organization"),
+  "PR.AA-03": C("PR.AA-03", "Users, services, and hardware are authenticated"),
+  "PR.AA-05": C("PR.AA-05", "Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties"),
+  "PR.AA-06": C("PR.AA-06", "Physical access to assets is managed, monitored, and enforced commensurate with risk"),
+  "PR.AT-01": C("PR.AT-01", "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind"),
+  "PR.DS-01": C("PR.DS-01", "The confidentiality, integrity, and availability of data-at-rest are protected"),
+  "PR.DS-02": C("PR.DS-02", "The confidentiality, integrity, and availability of data-in-transit are protected"),
+  "PR.DS-11": C("PR.DS-11", "Backups of data are created, protected, maintained, and tested"),
+  "PR.PS-02": C("PR.PS-02", "Software is maintained, replaced, and removed commensurate with risk"),
+  "PR.PS-05": C("PR.PS-05", "Installation and execution of unauthorized software are prevented"),
+  "PR.IR-01": C("PR.IR-01", "Networks and environments are protected from unauthorized logical access and usage"),
+  "ID.AM-01": C("ID.AM-01", "Inventories of hardware managed by the organization are maintained"),
+  "ID.AM-02": C("ID.AM-02", "Inventories of software, services, and systems managed by the organization are maintained"),
+  "ID.AM-03": C("ID.AM-03", "Representations of the organization’s authorized network communication and internal and external network data flows are maintained"),
+  "ID.AM-07": C("ID.AM-07", "Inventories of data and corresponding metadata for designated data types are maintained"),
+  "ID.RA-01": C("ID.RA-01", "Vulnerabilities in assets are identified, validated, and recorded"),
+  "ID.RA-05": C("ID.RA-05", "Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization"),
+  "ID.IM-04": C("ID.IM-04", "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved"),
+  "DE.CM-01": C("DE.CM-01", "Networks and network services are monitored to find potentially adverse events"),
+  "DE.CM-06": C("DE.CM-06", "External service provider activities and services are monitored to find potentially adverse events"),
+  "DE.CM-09": C("DE.CM-09", "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events"),
+  "RC.RP-03": C("RC.RP-03", "The integrity of backups and other restoration assets is verified before using them for restoration"),
+  "GV.SC-04": C("GV.SC-04", "Suppliers are known and prioritized by criticality"),
+  "GV.SC-05": C("GV.SC-05", "Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other types of agreements with suppliers and other relevant third parties"),
+  "GV.SC-06": C("GV.SC-06", "Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships"),
+  "GV.SC-07": C("GV.SC-07", "The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship"),
+  "GV.SC-10": C("GV.SC-10", "Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement"),
+
+  // ISO/IEC 27001:2022 Annex A (number and title)
+  "A.5.9": I("A.5.9", "Inventory of information and other associated assets"),
+  "A.5.12": I("A.5.12", "Classification of information"),
+  "A.5.15": I("A.5.15", "Access control"),
+  "A.5.16": I("A.5.16", "Identity management"),
+  "A.5.18": I("A.5.18", "Access rights"),
+  "A.5.19": I("A.5.19", "Information security in supplier relationships"),
+  "A.5.20": I("A.5.20", "Addressing information security within supplier agreements"),
+  "A.5.21": I("A.5.21", "Managing information security in the ICT supply chain"),
+  "A.5.22": I("A.5.22", "Monitoring, review and change management of supplier services"),
+  "A.5.24": I("A.5.24", "Information security incident management planning and preparation"),
+  "A.5.30": I("A.5.30", "ICT readiness for business continuity"),
+  "A.6.7": I("A.6.7", "Remote working"),
+  "A.6.8": I("A.6.8", "Information security event reporting"),
+  "A.7.2": I("A.7.2", "Physical entry"),
+  "A.7.10": I("A.7.10", "Storage media"),
+  "A.7.14": I("A.7.14", "Secure disposal or re-use of equipment"),
+  "A.8.5": I("A.8.5", "Secure authentication"),
+  "A.8.7": I("A.8.7", "Protection against malware"),
+  "A.8.8": I("A.8.8", "Management of technical vulnerabilities"),
+  "A.8.13": I("A.8.13", "Information backup"),
+  "A.8.15": I("A.8.15", "Logging"),
+  "A.8.16": I("A.8.16", "Monitoring activities"),
+  "A.8.20": I("A.8.20", "Networks security"),
+  "A.8.21": I("A.8.21", "Security of network services"),
+  "A.8.22": I("A.8.22", "Segregation of networks"),
+  "A.8.24": I("A.8.24", "Use of cryptography")
+};
+
+/* ---------- Checklist items ----------
+   risk: "H" | "M" | "L"
+   urg : 0 = Immediate, 1 = 1–2 Weeks, 2 = 1–3 Months            */
+const ITEMS = [
+  /* ===== Access Control & Identity Management ===== */
+  { id: "AC-01", d: "AC", risk: "H", urg: 1, refs: ["H312a2i", "PR.AA-01", "A.5.16"],
+    en: { t: "Every user has their own unique account; no shared logins.",
+      q: "Does every workforce member who accesses systems holding patient data (ePHI) log in with a unique user ID, with no shared or generic accounts?",
+      a: ["Export the user list from the EHR and the directory service and flag shared, generic or duplicate accounts.",
+          "Replace each shared account (e.g., a nurse-station login) with individual named accounts.",
+          "Give every service account a named owner and block it from interactive login."],
+      j: "Without unique IDs, activity in a patient record cannot be traced to one person, so misuse cannot be investigated and audit logs lose their value." },
+    ar: { t: "لكل مستخدم حساب فريد خاص به، ولا توجد حسابات مشتركة.",
+      q: "هل يسجّل كل فرد من العاملين الذين يصلون إلى الأنظمة التي تحتوي على بيانات المرضى (ePHI) دخوله بمعرّف مستخدم فريد، دون حسابات مشتركة أو عامة؟",
+      a: ["استخراج قائمة المستخدمين من نظام السجلات الصحية الإلكترونية (EHR) وخدمة الدليل وتحديد الحسابات المشتركة أو العامة أو المكررة.",
+          "استبدال كل حساب مشترك (مثل حساب محطة التمريض) بحسابات فردية مسمّاة.",
+          "تعيين مالك محدد لكل حساب خدمة ومنع استخدامه في تسجيل الدخول التفاعلي."],
+      j: "بدون معرّفات فريدة لا يمكن ربط النشاط داخل سجل المريض بشخص محدد، فيتعذّر التحقيق في إساءة الاستخدام وتفقد سجلات التدقيق قيمتها." } },
+
+  { id: "AC-02", d: "AC", risk: "H", urg: 0, refs: ["H312d", "PR.AA-03", "A.8.5"],
+    en: { t: "Users prove their identity with multi-factor authentication.",
+      q: "Is multi-factor authentication (MFA) enforced for remote access, administrator accounts and access to the EHR?",
+      a: ["Verify that MFA is enforced on VPN, email and EHR portals; sample 10 accounts to confirm.",
+          "Enable MFA on all privileged and administrator accounts first.",
+          "Disable legacy login methods that bypass MFA (e.g., basic authentication for email)."],
+      j: "Stolen or guessed passwords are a common entry point for attackers. MFA stops a stolen password alone from giving access to patient data." },
+    ar: { t: "يثبت المستخدمون هويتهم باستخدام المصادقة متعددة العوامل.",
+      q: "هل تُفرض المصادقة متعددة العوامل (MFA) على الوصول عن بُعد وحسابات المسؤولين والوصول إلى نظام السجلات الصحية الإلكترونية؟",
+      a: ["التحقق من فرض المصادقة متعددة العوامل على الشبكة الافتراضية الخاصة (VPN) والبريد الإلكتروني وبوابات السجلات الصحية، مع فحص عيّنة من 10 حسابات للتأكد.",
+          "تفعيل المصادقة متعددة العوامل على جميع الحسابات ذات الصلاحيات العالية وحسابات المسؤولين أولاً.",
+          "تعطيل طرق تسجيل الدخول القديمة التي تتجاوز المصادقة متعددة العوامل (مثل المصادقة الأساسية للبريد الإلكتروني)."],
+      j: "كلمات المرور المسروقة أو المخمَّنة من أكثر مداخل المهاجمين شيوعاً، والمصادقة متعددة العوامل تمنع كلمة المرور المسروقة وحدها من إتاحة الوصول إلى بيانات المرضى." } },
+
+  { id: "AC-03", d: "AC", risk: "H", urg: 1, refs: ["H308a4iiB", "PR.AA-05", "A.5.15"],
+    en: { t: "Access to patient data is granted by role and limited to what the job needs.",
+      q: "Is access to ePHI granted through a documented approval process, based on job role and the principle of least privilege?",
+      a: ["Review the role matrix and confirm each role (physician, nurse, billing, IT) only has the access it needs.",
+          "Sample 10 recent access requests and check that each has a documented approval.",
+          "Run a quarterly access review with department managers and remove rights that are no longer needed."],
+      j: "Excess permissions increase the damage a compromised account or an insider can cause. Least privilege limits how many patient records one account can expose." },
+    ar: { t: "يُمنح الوصول إلى بيانات المرضى حسب الدور الوظيفي وبقدر حاجة العمل فقط.",
+      q: "هل يُمنح الوصول إلى ePHI عبر إجراء موافقة موثّق، بناءً على الدور الوظيفي ومبدأ الحد الأدنى من الصلاحيات؟",
+      a: ["مراجعة مصفوفة الأدوار والتأكد من أن كل دور (طبيب، ممرض، فوترة، تقنية المعلومات) يملك الصلاحيات التي يحتاجها فقط.",
+          "فحص عيّنة من 10 طلبات وصول حديثة والتأكد من وجود موافقة موثّقة لكل منها.",
+          "إجراء مراجعة ربع سنوية للصلاحيات مع مديري الأقسام وإزالة الصلاحيات غير اللازمة."],
+      j: "الصلاحيات الزائدة تزيد الضرر الذي قد يسببه حساب مخترَق أو موظف من الداخل، ومبدأ الحد الأدنى من الصلاحيات يحدّ من عدد سجلات المرضى التي قد يكشفها حساب واحد." } },
+
+  { id: "AC-04", d: "AC", risk: "H", urg: 0, refs: ["H308a3iiC", "A.5.18"],
+    en: { t: "Access is removed as soon as someone leaves the organization.",
+      q: "Are accounts and access rights disabled on the same day a workforce member's employment or contract ends?",
+      a: ["Compare the HR leaver list for the last 3 months with active accounts and disable any that remain.",
+          "Link HR offboarding to IT so that account disabling is triggered automatically.",
+          "Collect badges, tokens and devices as part of the exit checklist."],
+      j: "Accounts of former staff are not watched by anyone and often keep full access, which makes them an easy path to patient records." },
+    ar: { t: "تُلغى صلاحيات الوصول فور مغادرة الموظف للمؤسسة.",
+      q: "هل تُعطَّل الحسابات وصلاحيات الوصول في اليوم نفسه الذي ينتهي فيه عمل الموظف أو عقده؟",
+      a: ["مقارنة قائمة المغادرين لدى الموارد البشرية خلال آخر 3 أشهر بالحسابات النشطة وتعطيل ما بقي منها.",
+          "ربط إجراءات إنهاء الخدمة في الموارد البشرية بتقنية المعلومات ليتم تعطيل الحساب تلقائياً.",
+          "استرجاع بطاقات الدخول وأجهزة المصادقة والأجهزة ضمن قائمة إجراءات المغادرة."],
+      j: "حسابات الموظفين السابقين لا يراقبها أحد وغالباً تحتفظ بصلاحيات كاملة، مما يجعلها طريقاً سهلاً للوصول إلى سجلات المرضى." } },
+
+  { id: "AC-05", d: "AC", risk: "M", urg: 2, refs: ["H312a2ii"],
+    en: { t: "Clinicians can reach patient data in an emergency through a controlled break-glass procedure.",
+      q: "Is there a documented and tested emergency access procedure for obtaining ePHI when normal access is not available?",
+      a: ["Review the written break-glass procedure and who is allowed to use it.",
+          "Confirm that every emergency access is logged and reviewed afterwards.",
+          "Test the procedure once a year with clinical staff."],
+      j: "In healthcare, blocked access can delay treatment. A controlled emergency procedure protects patient safety without leaving permanent open access." },
+    ar: { t: "يستطيع الأطباء الوصول إلى بيانات المرضى في حالات الطوارئ عبر إجراء وصول طارئ مضبوط.",
+      q: "هل يوجد إجراء موثّق ومُختبَر للوصول الطارئ إلى ePHI عند تعذّر الوصول المعتاد؟",
+      a: ["مراجعة إجراء الوصول الطارئ المكتوب وتحديد من يحق له استخدامه.",
+          "التأكد من تسجيل كل عملية وصول طارئ ومراجعتها لاحقاً.",
+          "اختبار الإجراء مرة واحدة سنوياً مع الطاقم الطبي."],
+      j: "في القطاع الصحي قد يؤخّر تعذّر الوصول علاج المريض. الإجراء الطارئ المضبوط يحمي سلامة المرضى دون ترك صلاحيات مفتوحة بشكل دائم." } },
+
+  { id: "AC-06", d: "AC", risk: "M", urg: 2, refs: ["H310a1", "PR.AA-06", "A.7.2"],
+    en: { t: "Physical access to server rooms and equipment is restricted.",
+      q: "Is physical access to data centres, server rooms and network cabinets limited to authorized staff and logged?",
+      a: ["Inspect server rooms and network cabinets: locked doors, badge readers, no doors left open.",
+          "Review the badge access list and remove people who no longer need entry.",
+          "Keep a visitor log and escort visitors in restricted areas."],
+      j: "Someone with physical access to a server or a network port can bypass most technical controls, steal hardware or plug in an unauthorized device." },
+    ar: { t: "الوصول الفعلي إلى غرف الخوادم والمعدات مقيَّد.",
+      q: "هل يقتصر الدخول إلى مراكز البيانات وغرف الخوادم وخزائن الشبكة على الموظفين المصرّح لهم، وهل يُسجَّل؟",
+      a: ["معاينة غرف الخوادم وخزائن الشبكة: أبواب مقفلة، قارئات بطاقات، وعدم ترك الأبواب مفتوحة.",
+          "مراجعة قائمة المصرّح لهم بالدخول وإزالة من لم يعد بحاجة إليه.",
+          "الاحتفاظ بسجل للزوار ومرافقتهم داخل المناطق المقيَّدة."],
+      j: "من يملك وصولاً فعلياً إلى خادم أو منفذ شبكة يستطيع تجاوز معظم الضوابط التقنية أو سرقة الأجهزة أو توصيل جهاز غير مصرّح به." } },
+
+  /* ===== Network & Infrastructure Security ===== */
+  { id: "NW-01", d: "NW", risk: "H", urg: 1, refs: ["PR.IR-01", "A.8.20"],
+    en: { t: "Firewalls protect the network boundary and allow only needed traffic.",
+      q: "Are firewalls in place at every internet and site boundary, with rules that deny by default and are reviewed regularly?",
+      a: ["Export the firewall rules and remove “any-to-any” and unused rules.",
+          "Confirm inbound traffic is denied by default and management interfaces are not reachable from the internet.",
+          "Review the rules at least every 6 months and record the approval of each change."],
+      j: "The firewall is the first barrier between the internet and clinical systems. Weak or outdated rules expose internal services directly to attackers." },
+    ar: { t: "جدران الحماية تحمي حدود الشبكة وتسمح بحركة البيانات اللازمة فقط.",
+      q: "هل توجد جدران حماية عند كل نقطة اتصال بالإنترنت وبين المواقع، بقواعد تمنع افتراضياً وتُراجَع بانتظام؟",
+      a: ["استخراج قواعد جدار الحماية وحذف قواعد «السماح للجميع» والقواعد غير المستخدمة.",
+          "التأكد من منع الحركة الواردة افتراضياً وأن واجهات الإدارة غير متاحة من الإنترنت.",
+          "مراجعة القواعد كل 6 أشهر على الأقل وتوثيق الموافقة على كل تغيير."],
+      j: "جدار الحماية هو الحاجز الأول بين الإنترنت والأنظمة الطبية، والقواعد الضعيفة أو القديمة تكشف الخدمات الداخلية مباشرة للمهاجمين." } },
+
+  { id: "NW-02", d: "NW", risk: "H", urg: 2, refs: ["PR.IR-01", "A.8.22"],
+    en: { t: "Medical devices and clinical systems are separated from office and guest networks.",
+      q: "Is the network segmented so that medical devices, clinical systems, office IT and guest Wi-Fi are in separate zones?",
+      a: ["Review the VLAN / zone design and confirm medical devices sit in their own segment.",
+          "Test that a device on guest Wi-Fi cannot reach the EHR or the medical device network.",
+          "Limit traffic between zones to the ports and systems that are required."],
+      j: "Many medical devices run old software that cannot be patched quickly. Segmentation stops an infection in one area, such as ransomware on an office PC, from spreading to patient-care systems." },
+    ar: { t: "الأجهزة الطبية والأنظمة السريرية مفصولة عن شبكات المكاتب والضيوف.",
+      q: "هل الشبكة مقسَّمة بحيث تكون الأجهزة الطبية والأنظمة السريرية وأنظمة المكاتب وشبكة Wi-Fi للضيوف في مناطق منفصلة؟",
+      a: ["مراجعة تصميم الشبكات الافتراضية (VLAN) والمناطق والتأكد من وجود الأجهزة الطبية في قطاع خاص بها.",
+          "اختبار أن جهازاً متصلاً بشبكة الضيوف لا يستطيع الوصول إلى نظام السجلات الصحية أو شبكة الأجهزة الطبية.",
+          "حصر الحركة بين المناطق في المنافذ والأنظمة المطلوبة فقط."],
+      j: "كثير من الأجهزة الطبية يعمل ببرمجيات قديمة يصعب تحديثها سريعاً. تقسيم الشبكة يمنع انتقال الإصابة من منطقة، مثل برمجية فدية على حاسوب مكتبي، إلى أنظمة رعاية المرضى." } },
+
+  { id: "NW-03", d: "NW", risk: "H", urg: 0, refs: ["H312e1", "A.6.7"],
+    en: { t: "Remote access goes through a secure, encrypted channel.",
+      q: "Is all remote access by staff and third parties routed through an encrypted VPN or an equivalent secure gateway?",
+      a: ["List all remote access methods in use and close any direct exposure (e.g., Remote Desktop open to the internet).",
+          "Confirm the VPN uses current encryption and requires MFA.",
+          "Review remote access logs every month for unusual locations or times."],
+      j: "Remote access services exposed to the internet are a frequent entry point for ransomware. An encrypted, authenticated gateway protects ePHI that travels over public networks." },
+    ar: { t: "الوصول عن بُعد يتم عبر قناة آمنة ومشفّرة.",
+      q: "هل يمرّ جميع الوصول عن بُعد للموظفين والأطراف الخارجية عبر شبكة افتراضية خاصة (VPN) مشفّرة أو بوابة آمنة مماثلة؟",
+      a: ["حصر جميع طرق الوصول عن بُعد المستخدمة وإغلاق أي وصول مباشر (مثل سطح المكتب البعيد المفتوح على الإنترنت).",
+          "التأكد من أن الشبكة الافتراضية الخاصة تستخدم تشفيراً حديثاً وتتطلب المصادقة متعددة العوامل.",
+          "مراجعة سجلات الوصول عن بُعد شهرياً لرصد المواقع أو الأوقات غير المعتادة."],
+      j: "خدمات الوصول عن بُعد المكشوفة على الإنترنت مدخل متكرر لبرمجيات الفدية، والبوابة المشفّرة التي تتحقق من الهوية تحمي ePHI المنقولة عبر الشبكات العامة." } },
+
+  { id: "NW-04", d: "NW", risk: "M", urg: 2, refs: ["H312e1", "A.8.21"],
+    en: { t: "Wireless networks are encrypted and guest Wi-Fi is isolated.",
+      q: "Do staff wireless networks use strong encryption (WPA2-Enterprise or WPA3), and is guest Wi-Fi isolated from internal systems?",
+      a: ["Check the wireless configuration: no open, WEP or WPA networks for internal use.",
+          "Use individual user authentication (802.1X) instead of one shared Wi-Fi password for staff.",
+          "Scan hospital buildings for unauthorized access points."],
+      j: "Hospitals are public buildings. A weak wireless network lets anyone in a waiting room try to intercept traffic or reach internal systems." },
+    ar: { t: "الشبكات اللاسلكية مشفّرة وشبكة الضيوف معزولة.",
+      q: "هل تستخدم شبكات الموظفين اللاسلكية تشفيراً قوياً (WPA2-Enterprise أو WPA3)، وهل شبكة الضيوف معزولة عن الأنظمة الداخلية؟",
+      a: ["فحص إعدادات الشبكة اللاسلكية: لا توجد شبكات مفتوحة أو بتشفير WEP أو WPA للاستخدام الداخلي.",
+          "استخدام مصادقة فردية لكل مستخدم (802.1X) بدلاً من كلمة مرور مشتركة واحدة للموظفين.",
+          "مسح مباني المستشفى بحثاً عن نقاط وصول غير مصرّح بها."],
+      j: "المستشفيات مبانٍ عامة، والشبكة اللاسلكية الضعيفة تتيح لأي شخص في غرفة الانتظار محاولة اعتراض البيانات أو الوصول إلى الأنظمة الداخلية." } },
+
+  { id: "NW-05", d: "NW", risk: "H", urg: 1, refs: ["DE.CM-01", "A.8.16"],
+    en: { t: "Network activity is monitored to detect attacks.",
+      q: "Is network traffic monitored (e.g., IDS/IPS, SIEM alerts) so that suspicious activity is detected and reviewed?",
+      a: ["Confirm that intrusion detection or equivalent monitoring covers the internet gateways and the clinical network.",
+          "Verify that alerts go to a named team and are reviewed within a defined time.",
+          "Test detection with a simulated event (e.g., a port scan) and confirm an alert is raised."],
+      j: "Without monitoring, an intruder can stay in the network unnoticed for a long time. Early detection limits how much patient data is affected." },
+    ar: { t: "نشاط الشبكة مراقَب لاكتشاف الهجمات.",
+      q: "هل تُراقَب حركة الشبكة (مثل أنظمة كشف ومنع التسلل IDS/IPS وتنبيهات SIEM) بحيث يُكتشف النشاط المشبوه ويُراجَع؟",
+      a: ["التأكد من أن نظام كشف التسلل أو مراقبة مماثلة تغطي بوابات الإنترنت والشبكة السريرية.",
+          "التحقق من وصول التنبيهات إلى فريق محدد ومراجعتها خلال مدة معرَّفة.",
+          "اختبار الكشف بحدث تجريبي (مثل فحص المنافذ) والتأكد من صدور تنبيه."],
+      j: "بدون مراقبة قد يبقى المتسلل داخل الشبكة مدة طويلة دون أن يُلاحَظ، والاكتشاف المبكر يحدّ من حجم بيانات المرضى المتأثرة." } },
+
+  { id: "NW-06", d: "NW", risk: "L", urg: 2, refs: ["ID.AM-03"],
+    en: { t: "An up-to-date network diagram and data-flow map exists.",
+      q: "Is there a current network diagram that shows where ePHI flows between systems, sites and external parties?",
+      a: ["Obtain the latest network diagram and confirm its date and owner.",
+          "Add the ePHI data flows (EHR, laboratory, imaging, cloud services, vendors).",
+          "Update the diagram after every major network change."],
+      j: "You cannot protect what you cannot see. Accurate diagrams are needed to plan segmentation, respond to incidents and scope risk assessments." },
+    ar: { t: "يوجد مخطط محدَّث للشبكة ولتدفق البيانات.",
+      q: "هل يوجد مخطط حديث للشبكة يوضّح مسارات انتقال ePHI بين الأنظمة والمواقع والأطراف الخارجية؟",
+      a: ["الحصول على أحدث مخطط للشبكة والتأكد من تاريخه ومالكه.",
+          "إضافة مسارات تدفق ePHI (السجلات الصحية، المختبر، الأشعة، الخدمات السحابية، المورّدون).",
+          "تحديث المخطط بعد كل تغيير رئيسي في الشبكة."],
+      j: "لا يمكن حماية ما لا يمكن رؤيته. المخططات الدقيقة ضرورية لتخطيط تقسيم الشبكة والاستجابة للحوادث وتحديد نطاق تقييم المخاطر." } },
+
+  /* ===== Asset & Vulnerability Management ===== */
+  { id: "AV-01", d: "AV", risk: "M", urg: 2, refs: ["ID.AM-01", "A.5.9"],
+    en: { t: "All hardware, including medical devices, is listed in an inventory.",
+      q: "Is there a complete and current inventory of hardware (servers, workstations, mobile devices, medical devices) with an owner for each?",
+      a: ["Compare the inventory with a network discovery scan and add missing devices.",
+          "Record the owner, location and whether the device stores or processes ePHI.",
+          "Review the inventory at least once a year."],
+      j: "Unknown devices are not patched, monitored or backed up. A complete inventory is the basis for almost every other control." },
+    ar: { t: "جميع الأجهزة، بما فيها الأجهزة الطبية، مدرجة في سجل جرد.",
+      q: "هل يوجد جرد كامل ومحدَّث للأجهزة (الخوادم، محطات العمل، الأجهزة المحمولة، الأجهزة الطبية) مع تحديد مالك لكل جهاز؟",
+      a: ["مقارنة الجرد بنتائج فحص اكتشاف الشبكة وإضافة الأجهزة الناقصة.",
+          "تسجيل المالك والموقع وما إذا كان الجهاز يخزّن أو يعالج ePHI.",
+          "مراجعة الجرد مرة واحدة سنوياً على الأقل."],
+      j: "الأجهزة غير المعروفة لا تُحدَّث ولا تُراقَب ولا تُنسَخ احتياطياً، والجرد الكامل هو أساس معظم الضوابط الأخرى." } },
+
+  { id: "AV-02", d: "AV", risk: "L", urg: 2, refs: ["ID.AM-02", "PR.PS-05"],
+    en: { t: "Installed software is inventoried and unauthorized software is blocked.",
+      q: "Is there an inventory of approved software, and are users prevented from installing unauthorized applications?",
+      a: ["Produce a software inventory from the endpoint management tool.",
+          "Remove local administrator rights from standard users.",
+          "Define an approved software list and remove applications that are not on it."],
+      j: "Unapproved software may be unpatched or malicious, and it widens the attack surface on machines that access patient data." },
+    ar: { t: "البرمجيات المثبَّتة مجرودة والبرمجيات غير المصرّح بها محظورة.",
+      q: "هل يوجد جرد للبرمجيات المعتمدة، وهل يُمنع المستخدمون من تثبيت تطبيقات غير مصرّح بها؟",
+      a: ["إعداد جرد للبرمجيات من أداة إدارة الأجهزة الطرفية.",
+          "إزالة صلاحيات المسؤول المحلي من المستخدمين العاديين.",
+          "تحديد قائمة بالبرمجيات المعتمدة وإزالة التطبيقات غير المدرجة فيها."],
+      j: "البرمجيات غير المعتمدة قد تكون غير محدَّثة أو خبيثة، وتوسّع سطح الهجوم على الأجهزة التي تصل إلى بيانات المرضى." } },
+
+  { id: "AV-03", d: "AV", risk: "H", urg: 1, refs: ["H308a1iiA", "ID.RA-05"],
+    en: { t: "A formal security risk analysis is performed and kept up to date.",
+      q: "Has an accurate and thorough risk analysis covering all systems that hold ePHI been completed within the last 12 months?",
+      a: ["Obtain the latest risk analysis report and check its date and scope.",
+          "Confirm it lists threats, vulnerabilities, likelihood and impact for each ePHI system.",
+          "Create a risk treatment plan with owners and deadlines for the high risks."],
+      j: "Risk analysis is the foundation of the HIPAA Security Rule. Without it the organization cannot justify which safeguards it chose or prioritize its security budget." },
+    ar: { t: "يُجرى تحليل رسمي للمخاطر الأمنية ويُحدَّث باستمرار.",
+      q: "هل أُنجز خلال آخر 12 شهراً تحليل دقيق وشامل للمخاطر يغطي جميع الأنظمة التي تحتوي على ePHI؟",
+      a: ["الحصول على أحدث تقرير لتحليل المخاطر والتحقق من تاريخه ونطاقه.",
+          "التأكد من أنه يحدد التهديدات والثغرات والاحتمالية والأثر لكل نظام يحتوي على ePHI.",
+          "وضع خطة لمعالجة المخاطر العالية مع تحديد المسؤولين والمواعيد النهائية."],
+      j: "تحليل المخاطر هو أساس قاعدة الأمن في HIPAA، وبدونه لا تستطيع المؤسسة تبرير الضوابط التي اختارتها ولا ترتيب أولويات ميزانية الأمن." } },
+
+  { id: "AV-04", d: "AV", risk: "H", urg: 1, refs: ["ID.RA-01", "A.8.8"],
+    en: { t: "Systems are scanned regularly for vulnerabilities.",
+      q: "Are vulnerability scans run at least monthly on servers, workstations and network devices, and are the results tracked?",
+      a: ["Review the last 3 scan reports and confirm all network segments are covered.",
+          "Record findings in a tracker with severity, owner and due date.",
+          "Schedule an external penetration test once a year."],
+      j: "New vulnerabilities are published every day. Regular scanning shows which weaknesses exist before attackers find them." },
+    ar: { t: "تُفحص الأنظمة بانتظام لاكتشاف الثغرات.",
+      q: "هل يُجرى فحص للثغرات شهرياً على الأقل على الخوادم ومحطات العمل وأجهزة الشبكة، وهل تُتابَع النتائج؟",
+      a: ["مراجعة آخر 3 تقارير فحص والتأكد من تغطية جميع قطاعات الشبكة.",
+          "تسجيل النتائج في سجل متابعة مع درجة الخطورة والمسؤول وتاريخ الاستحقاق.",
+          "جدولة اختبار اختراق خارجي مرة واحدة سنوياً."],
+      j: "تُنشر ثغرات جديدة كل يوم، والفحص المنتظم يكشف نقاط الضعف الموجودة قبل أن يجدها المهاجمون." } },
+
+  { id: "AV-05", d: "AV", risk: "H", urg: 0, refs: ["PR.PS-02", "H308a1iiB", "A.8.8"],
+    en: { t: "Security patches are applied within defined deadlines.",
+      q: "Is there a patch management process with deadlines (e.g., critical patches within 14 days), including a plan for medical devices that cannot be patched?",
+      a: ["Review patch compliance reports and list the systems that are missing critical patches.",
+          "Apply outstanding critical patches to internet-facing systems first.",
+          "For unsupported systems or medical devices, document compensating controls (isolation, restricted access)."],
+      j: "Many attacks exploit known vulnerabilities for which a patch already exists. Unpatched systems put patient data and the delivery of care at direct risk." },
+    ar: { t: "تُطبَّق التحديثات الأمنية ضمن مهل زمنية محددة.",
+      q: "هل توجد عملية لإدارة التحديثات الأمنية بمهل محددة (مثل تطبيق التحديثات الحرجة خلال 14 يوماً)، مع خطة للأجهزة الطبية التي يتعذّر تحديثها؟",
+      a: ["مراجعة تقارير الالتزام بالتحديثات وحصر الأنظمة التي تنقصها تحديثات حرجة.",
+          "تطبيق التحديثات الحرجة المتأخرة على الأنظمة المتصلة بالإنترنت أولاً.",
+          "توثيق ضوابط تعويضية (العزل، تقييد الوصول) للأنظمة غير المدعومة أو الأجهزة الطبية."],
+      j: "كثير من الهجمات يستغل ثغرات معروفة يتوفر لها تحديث بالفعل، والأنظمة غير المحدَّثة تعرّض بيانات المرضى وتقديم الرعاية لخطر مباشر." } },
+
+  { id: "AV-06", d: "AV", risk: "H", urg: 1, refs: ["H308a5iiB", "DE.CM-09", "A.8.7"],
+    en: { t: "Anti-malware protection runs on all endpoints and servers.",
+      q: "Is endpoint protection (anti-malware) installed, updated and actively monitored on all workstations and servers?",
+      a: ["Check the endpoint protection console for coverage and for devices with outdated agents.",
+          "Install protection on every unprotected device that is found.",
+          "Confirm malware alerts are sent to the security team and handled."],
+      j: "Ransomware can encrypt clinical systems and stop patient care. Endpoint protection is a basic layer for preventing and detecting it." },
+    ar: { t: "الحماية من البرمجيات الخبيثة تعمل على جميع الأجهزة الطرفية والخوادم.",
+      q: "هل برنامج حماية الأجهزة الطرفية (مكافحة البرمجيات الخبيثة) مثبَّت ومحدَّث ومراقَب على جميع محطات العمل والخوادم؟",
+      a: ["فحص لوحة تحكم برنامج الحماية لمعرفة نسبة التغطية والأجهزة ذات النسخ القديمة.",
+          "تثبيت الحماية على كل جهاز غير محمي يُكتشف.",
+          "التأكد من إرسال تنبيهات البرمجيات الخبيثة إلى فريق الأمن ومعالجتها."],
+      j: "برمجيات الفدية قد تشفّر الأنظمة السريرية وتوقف رعاية المرضى، وحماية الأجهزة الطرفية طبقة أساسية لمنعها واكتشافها." } },
+
+  /* ===== Incident Response & Business Continuity ===== */
+  { id: "IR-01", d: "IR", risk: "H", urg: 1, refs: ["H308a6ii", "ID.IM-04", "A.5.24"],
+    en: { t: "A documented incident response plan exists and people know their roles.",
+      q: "Is there a written incident response plan that defines roles, the steps for containment and recovery, and how incidents are documented?",
+      a: ["Review the plan: roles, contact list, severity levels and escalation steps.",
+          "Confirm that incidents from the last year were documented together with their outcomes.",
+          "Run a tabletop exercise (e.g., a ransomware scenario) at least once a year."],
+      j: "During an incident there is no time to decide who does what. A prepared plan shortens downtime and limits harm to patients and data." },
+    ar: { t: "توجد خطة موثّقة للاستجابة للحوادث ويعرف كل شخص دوره.",
+      q: "هل توجد خطة مكتوبة للاستجابة للحوادث تحدد الأدوار وخطوات الاحتواء والاستعادة وطريقة توثيق الحوادث؟",
+      a: ["مراجعة الخطة: الأدوار، قائمة جهات الاتصال، مستويات الخطورة وخطوات التصعيد.",
+          "التأكد من توثيق حوادث العام الماضي مع نتائجها.",
+          "تنفيذ تمرين محاكاة مكتبي (مثل سيناريو برمجية فدية) مرة واحدة سنوياً على الأقل."],
+      j: "أثناء الحادث لا يوجد وقت لتحديد من يفعل ماذا. الخطة المعدّة مسبقاً تقلّل مدة التوقف وتحدّ من الضرر على المرضى والبيانات." } },
+
+  { id: "IR-02", d: "IR", risk: "H", urg: 1, refs: ["H312b", "H308a1iiD", "A.8.15"],
+    en: { t: "System activity is logged and the logs are reviewed.",
+      q: "Are audit logs enabled on systems that contain ePHI, kept for a defined period and reviewed regularly?",
+      a: ["Verify that logging is enabled on the EHR, databases, servers and firewalls.",
+          "Send logs to a central system (SIEM) and protect them from modification.",
+          "Define a review schedule and keep evidence of each review."],
+      j: "Logs are the main evidence for detecting misuse and investigating incidents. Logs that nobody reviews give no protection." },
+    ar: { t: "نشاط الأنظمة مسجَّل والسجلات تُراجَع.",
+      q: "هل سجلات التدقيق مفعَّلة على الأنظمة التي تحتوي على ePHI، وتُحفَظ لمدة محددة وتُراجَع بانتظام؟",
+      a: ["التحقق من تفعيل التسجيل على نظام السجلات الصحية وقواعد البيانات والخوادم وجدران الحماية.",
+          "إرسال السجلات إلى نظام مركزي (SIEM) وحمايتها من التعديل.",
+          "تحديد جدول للمراجعة والاحتفاظ بدليل على كل مراجعة."],
+      j: "السجلات هي الدليل الرئيسي لاكتشاف إساءة الاستخدام والتحقيق في الحوادث، والسجلات التي لا يراجعها أحد لا توفّر أي حماية." } },
+
+  { id: "IR-03", d: "IR", risk: "M", urg: 2, refs: ["H308a5i", "PR.AT-01", "A.6.8"],
+    en: { t: "Staff are trained to recognize and report security incidents.",
+      q: "Do all workforce members, including management, receive security awareness training and know how to report a suspected incident?",
+      a: ["Check training records: completion rate for new joiners and for the yearly refresher.",
+          "Run a phishing simulation and measure how many staff report it.",
+          "Publish one simple reporting channel (hotline or email address) to all staff."],
+      j: "Staff are often the first to notice an attack, such as a phishing email. Fast reporting gives the response team time to contain it." },
+    ar: { t: "الموظفون مدرَّبون على تمييز الحوادث الأمنية والإبلاغ عنها.",
+      q: "هل يتلقى جميع العاملين، بمن فيهم الإدارة، تدريباً على التوعية الأمنية ويعرفون كيفية الإبلاغ عن حادث مشتبه به؟",
+      a: ["مراجعة سجلات التدريب: نسبة الإكمال للموظفين الجدد وللتدريب السنوي.",
+          "تنفيذ محاكاة لهجوم تصيّد احتيالي وقياس عدد الموظفين الذين يبلّغون عنه.",
+          "تعميم قناة إبلاغ واحدة وبسيطة (خط ساخن أو بريد إلكتروني) على جميع الموظفين."],
+      j: "الموظفون غالباً أول من يلاحظ الهجوم، مثل رسالة تصيّد احتيالي، والإبلاغ السريع يمنح فريق الاستجابة وقتاً لاحتوائه." } },
+
+  { id: "IR-04", d: "IR", risk: "H", urg: 0, refs: ["H308a7iiA", "PR.DS-11", "A.8.13"],
+    en: { t: "Patient data is backed up and the backups are protected.",
+      q: "Are ePHI systems backed up on a defined schedule, with at least one copy stored offline or in an immutable form?",
+      a: ["Review the backup schedule and confirm all ePHI systems are included.",
+          "Verify that one backup copy is offline, off-site or immutable so that ransomware cannot encrypt it.",
+          "Encrypt backup media and restrict who can delete backups."],
+      j: "Backups are the last line of defence against ransomware and hardware failure. Without them patient records may be lost permanently." },
+    ar: { t: "بيانات المرضى تُنسَخ احتياطياً والنسخ الاحتياطية محمية.",
+      q: "هل تُنسَخ أنظمة ePHI احتياطياً وفق جدول محدد، مع حفظ نسخة واحدة على الأقل غير متصلة بالشبكة أو غير قابلة للتعديل؟",
+      a: ["مراجعة جدول النسخ الاحتياطي والتأكد من شموله جميع أنظمة ePHI.",
+          "التحقق من وجود نسخة غير متصلة أو خارج الموقع أو غير قابلة للتعديل حتى لا تتمكن برمجيات الفدية من تشفيرها.",
+          "تشفير وسائط النسخ الاحتياطي وتقييد من يستطيع حذف النسخ."],
+      j: "النسخ الاحتياطية هي خط الدفاع الأخير ضد برمجيات الفدية وأعطال الأجهزة، وبدونها قد تُفقد سجلات المرضى نهائياً." } },
+
+  { id: "IR-05", d: "IR", risk: "H", urg: 2, refs: ["H308a7iiB", "H308a7iiC", "A.5.30"],
+    en: { t: "Disaster recovery and emergency-mode procedures keep critical care running.",
+      q: "Are there documented disaster recovery and emergency-mode (downtime) procedures, with recovery time targets for critical clinical systems?",
+      a: ["Review the disaster recovery plan and its recovery time and recovery point objectives (RTO/RPO) for the EHR.",
+          "Confirm that paper-based downtime procedures exist for clinical departments.",
+          "Identify a recovery site or cloud recovery option for critical systems."],
+      j: "A hospital cannot stop treating patients when IT fails. Recovery and emergency-mode plans keep care safe during an outage and speed up restoration." },
+    ar: { t: "إجراءات التعافي من الكوارث ووضع الطوارئ تُبقي الرعاية الحرجة مستمرة.",
+      q: "هل توجد إجراءات موثّقة للتعافي من الكوارث وللعمل في وضع الطوارئ (أثناء توقف الأنظمة)، مع أهداف زمنية لاستعادة الأنظمة السريرية الحرجة؟",
+      a: ["مراجعة خطة التعافي من الكوارث وأهداف زمن الاستعادة ونقطة الاستعادة (RTO/RPO) لنظام السجلات الصحية.",
+          "التأكد من وجود إجراءات ورقية بديلة للأقسام السريرية أثناء التوقف.",
+          "تحديد موقع بديل أو خيار استعادة سحابي للأنظمة الحرجة."],
+      j: "لا يمكن للمستشفى التوقف عن علاج المرضى عند تعطّل الأنظمة. خطط التعافي ووضع الطوارئ تحافظ على سلامة الرعاية أثناء الانقطاع وتسرّع الاستعادة." } },
+
+  { id: "IR-06", d: "IR", risk: "M", urg: 2, refs: ["H308a7iiD", "RC.RP-03"],
+    en: { t: "Recovery plans and backups are tested.",
+      q: "Are contingency plans and backup restores tested at least once a year, and are the plans updated afterwards?",
+      a: ["Ask for the last restore test report: what was restored and how long it took.",
+          "Perform a test restore of a sample EHR database.",
+          "Update the plan with the lessons learned from each test."],
+      j: "A backup that has never been restored is not proven to work. Testing finds problems before a real emergency does." },
+    ar: { t: "خطط الاستعادة والنسخ الاحتياطية تُختبَر.",
+      q: "هل تُختبَر خطط الطوارئ واستعادة النسخ الاحتياطية مرة واحدة سنوياً على الأقل، وهل تُحدَّث الخطط بعد ذلك؟",
+      a: ["طلب تقرير آخر اختبار استعادة: ما الذي تمت استعادته وكم استغرق.",
+          "تنفيذ استعادة تجريبية لعيّنة من قاعدة بيانات السجلات الصحية.",
+          "تحديث الخطة بالدروس المستفادة من كل اختبار."],
+      j: "النسخة الاحتياطية التي لم تُستعَد من قبل لم يثبت أنها تعمل، والاختبار يكشف المشكلات قبل وقوع طارئ حقيقي." } },
+
+  /* ===== Data Protection & Encryption ===== */
+  { id: "DP-01", d: "DP", risk: "H", urg: 1, refs: ["H312a2iv", "PR.DS-01", "A.8.24"],
+    en: { t: "Patient data stored on systems and devices is encrypted.",
+      q: "Is ePHI encrypted at rest on servers, databases, laptops, mobile devices and backups?",
+      a: ["Verify full-disk encryption on all laptops and mobile devices.",
+          "Confirm that databases and backups holding ePHI use a current algorithm (e.g., AES-256) and not an obsolete cipher such as DES.",
+          "Document how encryption keys are stored and who can access them."],
+      j: "If an encrypted laptop or disk is lost or stolen, the data stays unreadable. Without encryption, a single lost device can expose thousands of patient records." },
+    ar: { t: "بيانات المرضى المخزَّنة على الأنظمة والأجهزة مشفّرة.",
+      q: "هل ePHI مشفّرة أثناء التخزين على الخوادم وقواعد البيانات والحواسيب المحمولة والأجهزة المحمولة والنسخ الاحتياطية؟",
+      a: ["التحقق من تشفير القرص الكامل على جميع الحواسيب المحمولة والأجهزة المحمولة.",
+          "التأكد من أن قواعد البيانات والنسخ الاحتياطية التي تحتوي على ePHI تستخدم خوارزمية حديثة (مثل AES-256) لا خوارزمية متقادمة مثل DES.",
+          "توثيق طريقة تخزين مفاتيح التشفير ومن يستطيع الوصول إليها."],
+      j: "إذا فُقد أو سُرق حاسوب أو قرص مشفّر تبقى البيانات غير مقروءة، وبدون التشفير قد يكشف جهاز واحد مفقود آلاف سجلات المرضى." } },
+
+  { id: "DP-02", d: "DP", risk: "H", urg: 1, refs: ["H312e2ii", "PR.DS-02", "A.8.24"],
+    en: { t: "Patient data is encrypted when it is sent over networks.",
+      q: "Is ePHI encrypted in transit, both internally and externally (e.g., TLS 1.2 or higher for portals, email and system interfaces)?",
+      a: ["Scan patient portals and interfaces for outdated protocols (SSL, TLS 1.0/1.1) and disable them.",
+          "Use encrypted email or a secure portal when sending ePHI outside the organization.",
+          "Check that interfaces with laboratories, insurers and other partners use encrypted connections."],
+      j: "Data sent in clear text can be read or changed by anyone on the network path. Encryption protects it between sender and receiver." },
+    ar: { t: "بيانات المرضى تُشفَّر عند إرسالها عبر الشبكات.",
+      q: "هل ePHI مشفّرة أثناء النقل داخلياً وخارجياً (مثل TLS 1.2 أو أحدث للبوابات والبريد الإلكتروني وواجهات الربط بين الأنظمة)؟",
+      a: ["فحص بوابات المرضى وواجهات الربط بحثاً عن بروتوكولات قديمة (SSL و TLS 1.0/1.1) وتعطيلها.",
+          "استخدام بريد إلكتروني مشفّر أو بوابة آمنة عند إرسال ePHI إلى خارج المؤسسة.",
+          "التأكد من أن واجهات الربط مع المختبرات وشركات التأمين والشركاء الآخرين تستخدم اتصالات مشفّرة."],
+      j: "البيانات المرسَلة كنص واضح يمكن أن يقرأها أو يغيّرها أي شخص على مسار الشبكة، والتشفير يحميها بين المرسِل والمستقبِل." } },
+
+  { id: "DP-03", d: "DP", risk: "M", urg: 2, refs: ["H312c1", "H312e2i"],
+    en: { t: "Patient data is protected from improper change or destruction.",
+      q: "Are there controls to prevent or detect unauthorized alteration or deletion of ePHI (e.g., change history, integrity checks, restricted delete rights)?",
+      a: ["Confirm that the EHR keeps a history of changes to patient records.",
+          "Restrict delete and bulk-update rights to a small number of authorized users.",
+          "Use integrity checks (hashes or digital signatures) for data transfers and backups."],
+      j: "Wrong or altered medical data can lead directly to wrong treatment. Integrity is a patient-safety issue as well as a security issue." },
+    ar: { t: "بيانات المرضى محمية من التغيير أو الإتلاف غير السليم.",
+      q: "هل توجد ضوابط لمنع أو اكتشاف التعديل أو الحذف غير المصرّح به لـ ePHI (مثل سجل التغييرات، فحوص السلامة، تقييد صلاحيات الحذف)؟",
+      a: ["التأكد من أن نظام السجلات الصحية يحتفظ بسجل للتغييرات على سجلات المرضى.",
+          "حصر صلاحيات الحذف والتعديل الجماعي في عدد قليل من المستخدمين المصرّح لهم.",
+          "استخدام فحوص السلامة (قيم التجزئة أو التواقيع الرقمية) لعمليات نقل البيانات والنسخ الاحتياطية."],
+      j: "البيانات الطبية الخاطئة أو المعدَّلة قد تؤدي مباشرة إلى علاج خاطئ، فسلامة البيانات مسألة سلامة مرضى بقدر ما هي مسألة أمن." } },
+
+  { id: "DP-04", d: "DP", risk: "M", urg: 2, refs: ["H310d2i", "A.7.14"],
+    en: { t: "Old devices and media are securely wiped or destroyed.",
+      q: "Is there a procedure for securely erasing or destroying hardware and media that held ePHI before disposal or re-use?",
+      a: ["Review the disposal procedure and the sanitization method that is used.",
+          "Request destruction certificates for the last batch of disposed devices.",
+          "Include printers, copiers and medical devices with internal storage in the process."],
+      j: "Deleted files can often be recovered from discarded disks. Equipment that is sold or thrown away with patient data still on it exposes that data to whoever receives it." },
+    ar: { t: "الأجهزة والوسائط القديمة تُمسَح أو تُتلَف بطريقة آمنة.",
+      q: "هل يوجد إجراء للمسح الآمن أو الإتلاف للأجهزة والوسائط التي احتوت على ePHI قبل التخلص منها أو إعادة استخدامها؟",
+      a: ["مراجعة إجراء التخلص وطريقة المسح الآمن المستخدمة.",
+          "طلب شهادات الإتلاف لآخر دفعة من الأجهزة التي تم التخلص منها.",
+          "شمول الطابعات وآلات التصوير والأجهزة الطبية ذات التخزين الداخلي في الإجراء."],
+      j: "الملفات المحذوفة يمكن غالباً استرجاعها من الأقراص المهملة، والمعدات التي تُباع أو تُرمى وعليها بيانات مرضى تكشف هذه البيانات لمن يحصل عليها." } },
+
+  { id: "DP-05", d: "DP", risk: "M", urg: 2, refs: ["ID.AM-07", "A.5.12"],
+    en: { t: "The organization knows where its sensitive data is and classifies it.",
+      q: "Is there an inventory of where ePHI is stored and processed, and is information classified by sensitivity?",
+      a: ["List all systems, shared drives and cloud services that store ePHI.",
+          "Apply a simple classification scheme (e.g., Public, Internal, Confidential).",
+          "Search for ePHI in unapproved locations such as personal cloud storage or spreadsheets."],
+      j: "Encryption, access control and backup can only be applied to data the organization knows about. Unknown copies of patient data are unprotected." },
+    ar: { t: "المؤسسة تعرف أماكن بياناتها الحساسة وتصنّفها.",
+      q: "هل يوجد جرد لأماكن تخزين ومعالجة ePHI، وهل تُصنَّف المعلومات حسب حساسيتها؟",
+      a: ["حصر جميع الأنظمة والمجلدات المشتركة والخدمات السحابية التي تخزّن ePHI.",
+          "تطبيق نظام تصنيف بسيط (مثل: عام، داخلي، سري).",
+          "البحث عن ePHI في أماكن غير معتمدة مثل التخزين السحابي الشخصي أو جداول البيانات."],
+      j: "لا يمكن تطبيق التشفير وضبط الوصول والنسخ الاحتياطي إلا على البيانات التي تعرفها المؤسسة، والنسخ غير المعروفة من بيانات المرضى تبقى بلا حماية." } },
+
+  { id: "DP-06", d: "DP", risk: "M", urg: 2, refs: ["H310d1", "A.7.10"],
+    en: { t: "Removable media and portable devices with patient data are controlled.",
+      q: "Are there rules that control the use and movement of USB drives, portable disks and other media that contain ePHI?",
+      a: ["Block or restrict USB storage on workstations; allow only approved, encrypted devices.",
+          "Keep a log of media and devices containing ePHI that leave the facility.",
+          "Check that mobile devices can be wiped remotely if they are lost."],
+      j: "Portable media are easily lost or stolen and can carry large amounts of patient data out of the building without anyone noticing." },
+    ar: { t: "الوسائط القابلة للإزالة والأجهزة المحمولة التي تحتوي على بيانات المرضى خاضعة للضبط.",
+      q: "هل توجد قواعد تضبط استخدام وحركة وحدات USB والأقراص المحمولة وغيرها من الوسائط التي تحتوي على ePHI؟",
+      a: ["حظر أو تقييد وسائط التخزين عبر USB على محطات العمل والسماح بالأجهزة المعتمدة والمشفّرة فقط.",
+          "الاحتفاظ بسجل للوسائط والأجهزة التي تحتوي على ePHI وتغادر المنشأة.",
+          "التأكد من إمكانية مسح الأجهزة المحمولة عن بُعد في حال فقدانها."],
+      j: "الوسائط المحمولة سهلة الفقدان أو السرقة وقد تحمل كميات كبيرة من بيانات المرضى إلى خارج المبنى دون أن يلاحظ أحد." } },
+
+  /* ===== Vendor & Supply Chain Risk ===== */
+  { id: "VN-01", d: "VN", risk: "M", urg: 2, refs: ["GV.SC-04", "A.5.19"],
+    en: { t: "All vendors are known and ranked by how critical they are.",
+      q: "Is there a current list of all third parties that access systems or ePHI, ranked by criticality?",
+      a: ["Build the vendor list from contracts, finance records and IT access lists.",
+          "Record for each vendor the service, the data it accesses and its criticality (high, medium, low).",
+          "Assign an internal owner to each vendor relationship."],
+      j: "A vendor's weakness becomes the organization's weakness. Vendors that are not known cannot be assessed or monitored." },
+    ar: { t: "جميع المورّدين معروفون ومرتَّبون حسب درجة أهميتهم.",
+      q: "هل توجد قائمة محدَّثة بجميع الأطراف الخارجية التي تصل إلى الأنظمة أو إلى ePHI، مرتَّبة حسب الأهمية؟",
+      a: ["إعداد قائمة المورّدين من العقود والسجلات المالية وقوائم صلاحيات الوصول.",
+          "تسجيل الخدمة والبيانات التي يصل إليها كل مورّد ودرجة أهميته (عالية، متوسطة، منخفضة).",
+          "تعيين مسؤول داخلي عن العلاقة مع كل مورّد."],
+      j: "ضعف المورّد يصبح ضعفاً للمؤسسة، والمورّدون غير المعروفين لا يمكن تقييمهم أو مراقبتهم." } },
+
+  { id: "VN-02", d: "VN", risk: "H", urg: 0, refs: ["H308b3", "A.5.20"],
+    en: { t: "A signed agreement is in place with every vendor that handles patient data.",
+      q: "Is a written business associate agreement (or equivalent contract) signed with every vendor that creates, receives, maintains or transmits ePHI?",
+      a: ["Match the vendor list against the signed agreements and list the vendors without one.",
+          "Stop sharing ePHI with a vendor until its agreement is signed.",
+          "Store all agreements in one place with their review dates."],
+      j: "The HIPAA Security Rule requires documented assurances before a vendor may handle ePHI. A missing agreement is a compliance gap and leaves security responsibilities undefined." },
+    ar: { t: "توجد اتفاقية موقَّعة مع كل مورّد يتعامل مع بيانات المرضى.",
+      q: "هل توجد اتفاقية شريك أعمال مكتوبة (أو عقد مماثل) موقَّعة مع كل مورّد ينشئ أو يستقبل أو يحفظ أو ينقل ePHI؟",
+      a: ["مطابقة قائمة المورّدين مع الاتفاقيات الموقَّعة وحصر المورّدين الذين ليس لديهم اتفاقية.",
+          "إيقاف مشاركة ePHI مع المورّد إلى أن تُوقَّع اتفاقيته.",
+          "حفظ جميع الاتفاقيات في مكان واحد مع تواريخ مراجعتها."],
+      j: "تشترط قاعدة الأمن في HIPAA وجود ضمانات موثّقة قبل أن يتعامل المورّد مع ePHI، وغياب الاتفاقية فجوة في الامتثال ويترك المسؤوليات الأمنية غير محددة." } },
+
+  { id: "VN-03", d: "VN", risk: "H", urg: 1, refs: ["H314a2iC", "GV.SC-05"],
+    en: { t: "Vendor contracts require security controls and incident reporting.",
+      q: "Do vendor contracts include security requirements and an obligation to report security incidents and breaches to the organization?",
+      a: ["Review a sample of contracts for security clauses and incident reporting duties.",
+          "Add a defined reporting time (e.g., within 72 hours) to contracts that do not have one.",
+          "Require vendors to pass the same obligations on to their subcontractors."],
+      j: "If a vendor is breached and does not report it, the organization cannot protect its patients or meet its own notification duties." },
+    ar: { t: "عقود المورّدين تُلزم بضوابط أمنية وبالإبلاغ عن الحوادث.",
+      q: "هل تتضمن عقود المورّدين متطلبات أمنية والتزاماً بإبلاغ المؤسسة عن الحوادث الأمنية والاختراقات؟",
+      a: ["مراجعة عيّنة من العقود للتحقق من البنود الأمنية وواجبات الإبلاغ عن الحوادث.",
+          "إضافة مهلة محددة للإبلاغ (مثل خلال 72 ساعة) إلى العقود التي لا تتضمنها.",
+          "إلزام المورّدين بنقل الالتزامات نفسها إلى المتعاقدين معهم من الباطن."],
+      j: "إذا تعرّض المورّد لاختراق ولم يبلّغ عنه فلن تستطيع المؤسسة حماية مرضاها ولا الوفاء بواجبات الإخطار المترتبة عليها." } },
+
+  { id: "VN-04", d: "VN", risk: "M", urg: 2, refs: ["GV.SC-06", "A.5.21"],
+    en: { t: "Vendors are security-checked before they are hired.",
+      q: "Is a security assessment performed before a new vendor is given access to systems or ePHI?",
+      a: ["Use a standard security questionnaire for new vendors.",
+          "Request evidence such as an ISO/IEC 27001 certificate or an independent audit report for critical vendors.",
+          "Require a security sign-off before procurement completes the contract."],
+      j: "It is easier to refuse or fix a risky vendor before the contract is signed than after patient data has already been shared." },
+    ar: { t: "يُجرى فحص أمني للمورّدين قبل التعاقد معهم.",
+      q: "هل يُجرى تقييم أمني قبل منح مورّد جديد صلاحية الوصول إلى الأنظمة أو إلى ePHI؟",
+      a: ["استخدام استبيان أمني موحّد للمورّدين الجدد.",
+          "طلب أدلة مثل شهادة ISO/IEC 27001 أو تقرير تدقيق مستقل من المورّدين ذوي الأهمية العالية.",
+          "اشتراط موافقة فريق الأمن قبل أن تُتمّ إدارة المشتريات العقد."],
+      j: "رفض المورّد عالي المخاطر أو معالجة وضعه قبل توقيع العقد أسهل من ذلك بعد مشاركة بيانات المرضى معه." } },
+
+  { id: "VN-05", d: "VN", risk: "M", urg: 2, refs: ["GV.SC-07", "DE.CM-06", "A.5.22"],
+    en: { t: "Vendor security is monitored during the contract.",
+      q: "Are critical vendors re-assessed regularly, and is their access to systems monitored?",
+      a: ["Re-assess critical vendors at least once a year.",
+          "Review vendor remote access logs and remove vendor accounts that are not used.",
+          "Track security incidents and service problems for each vendor."],
+      j: "A vendor that was secure when the contract was signed may not stay secure. Ongoing monitoring detects changes in risk during the relationship." },
+    ar: { t: "أمن المورّدين يُراقَب طوال مدة العقد.",
+      q: "هل يُعاد تقييم المورّدين ذوي الأهمية العالية بانتظام، وهل يُراقَب وصولهم إلى الأنظمة؟",
+      a: ["إعادة تقييم المورّدين ذوي الأهمية العالية مرة واحدة سنوياً على الأقل.",
+          "مراجعة سجلات الوصول عن بُعد للمورّدين وحذف حساباتهم غير المستخدمة.",
+          "متابعة الحوادث الأمنية ومشكلات الخدمة لكل مورّد."],
+      j: "المورّد الذي كان آمناً عند توقيع العقد قد لا يبقى كذلك، والمراقبة المستمرة تكشف تغيّر المخاطر خلال العلاقة." } },
+
+  { id: "VN-06", d: "VN", risk: "M", urg: 2, refs: ["GV.SC-10"],
+    en: { t: "When a contract ends, vendor access is removed and data is returned or destroyed.",
+      q: "Is there an offboarding process that removes vendor access and confirms the return or destruction of ePHI when a contract ends?",
+      a: ["Review the last 3 ended contracts and confirm that accounts and VPN access were removed.",
+          "Obtain written confirmation that data was returned or destroyed.",
+          "Add an offboarding checklist to the vendor management procedure."],
+      j: "Former vendors with active accounts or leftover copies of patient data are a risk that nobody is watching." },
+    ar: { t: "عند انتهاء العقد تُلغى صلاحيات المورّد وتُعاد البيانات أو تُتلَف.",
+      q: "هل يوجد إجراء لإنهاء التعامل يلغي صلاحيات المورّد ويؤكد إعادة ePHI أو إتلافها عند انتهاء العقد؟",
+      a: ["مراجعة آخر 3 عقود منتهية والتأكد من إلغاء الحسابات وصلاحيات الشبكة الافتراضية الخاصة.",
+          "الحصول على تأكيد كتابي بإعادة البيانات أو إتلافها.",
+          "إضافة قائمة تحقق لإنهاء التعامل إلى إجراء إدارة المورّدين."],
+      j: "المورّدون السابقون الذين ما زالت لهم حسابات نشطة أو نسخ متبقية من بيانات المرضى يشكّلون خطراً لا يراقبه أحد." } }
+];
+
+/* ---------- Responsible stakeholder per item ---------- */
+const OWNERS = {
+  CISO: { en: "Chief Information Security Officer (CISO)", ar: "رئيس أمن المعلومات (CISO)" },
+  SEC:  { en: "Security team manager", ar: "مدير فريق الأمن" },
+  IT:   { en: "IT administrators", ar: "مسؤولو تقنية المعلومات" },
+  NET:  { en: "Network administrators", ar: "مسؤولو الشبكات" },
+  SOC:  { en: "Security analysts", ar: "محللو الأمن" },
+  VEN:  { en: "Vendor management and third-party providers", ar: "إدارة المورّدين ومقدّمو الخدمات الخارجيون" }
+};
+const OWNER_OF = {
+  "AC-01": "IT", "AC-02": "IT", "AC-03": "SEC", "AC-04": "IT", "AC-05": "SEC", "AC-06": "IT",
+  "NW-01": "NET", "NW-02": "NET", "NW-03": "NET", "NW-04": "NET", "NW-05": "SOC", "NW-06": "NET",
+  "AV-01": "IT", "AV-02": "IT", "AV-03": "CISO", "AV-04": "SOC", "AV-05": "IT", "AV-06": "SOC",
+  "IR-01": "CISO", "IR-02": "SOC", "IR-03": "SEC", "IR-04": "IT", "IR-05": "CISO", "IR-06": "IT",
+  "DP-01": "IT", "DP-02": "NET", "DP-03": "IT", "DP-04": "IT", "DP-05": "SEC", "DP-06": "IT",
+  "VN-01": "VEN", "VN-02": "CISO", "VN-03": "VEN", "VN-04": "SEC", "VN-05": "SEC", "VN-06": "VEN"
+};
+
+
+/* Team member names shown in the footer. Fill this in, e.g. ["Name One", "Name Two", ...] */
+const TEAM = [];
+
+/* ---------- UI text ---------- */
+const T = {
+  en: {
+    title: "Cybersecurity Audit Checklist",
+    client: "Client: MedNova Health Group, a fictional international healthcare provider (hospitals and telehealth) that handles electronic protected health information (ePHI), including for patients in the United States. Standards applied: HIPAA Security Rule, NIST Cybersecurity Framework 2.0 and ISO/IEC 27001:2022.",
+    glossaryBtn: "Key terms", langBtn: "العربية",
+    tabChecklist: "Audit checklist", tabReport: "Prioritized action list",
+    progress: (d, n) => `${d} of ${n} items confirmed complete`,
+    open0: "open: Immediate", open1: "open: 1–2 Weeks", open2: "open: 1–3 Months",
+    all: "All domains", showDone: "Show completed items",
+    items: (o, n) => `${o} open of ${n}`,
+    lQuestion: "Audit question", lActions: "Associated action items", lJust: "Justification", lRefs: "Standard & control",
+    lRisk: "Risk", lUrg: "Urgency", lNote: "Outstanding issue / notes from the client meeting",
+    risk: { H: "High", M: "Medium", L: "Low" },
+    urg: ["Immediate", "1–2 Weeks", "1–3 Months"],
+    riskTip: { H: "High risk: likely to cause a serious breach of patient data or stop patient care.", M: "Medium risk: weakens security noticeably but needs other failures to cause serious harm.", L: "Low risk: limited direct impact; supports other controls." },
+    urgTip: ["Start remediation now, before anything else.", "Remediate within 1 to 2 weeks.", "Plan and remediate within 1 to 3 months."],
+    markDone: "Mark as completed", reopen: "Reopen item", completed: "Completed",
+    allDone: "All items in this view are confirmed complete. Turn on “Show completed items” to see them.",
+    reportTitle: "Prioritized list of unresolved action items",
+    reportIntro: "Every checklist item that was not confirmed complete, ordered by urgency (highest first) and then by risk. This is the roadmap for the client's next business strategy meeting.",
+    copyBtn: "Copy as text", copied: "Copied", printBtn: "Print / save as PDF", resetBtn: "Reset audit", resetConfirm: "Click again to clear all progress",
+    thRank: "#", thItem: "Security gap", thDomain: "Domain", thRisk: "Risk", thUrg: "Urgency", thActions: "Action items", thStd: "Standards",
+    noOpen: "No unresolved items. Every checklist item was confirmed complete.",
+    noteLabel: "Note",
+    close: "Close", openSource: "Open the official source",
+    openSrc: { HIPAA: "Open this exact paragraph in the official regulation (eCFR)", CSF: "Open this subcategory in NIST’s CSF 2.0 Reference Tool", ISO: "Read the explanation of this control (Advisera)" },
+    officialText: "Official text", titleOnly: "Control title",
+    stdName: { HIPAA: "HIPAA Security Rule (45 CFR Part 164, Subpart C)", CSF: "NIST Cybersecurity Framework (CSF) 2.0", ISO: "ISO/IEC 27001:2022, Annex A" },
+    hipaaNote: "U.S. federal regulation. “Required” specifications must be implemented. “Addressable” ones must be implemented if reasonable and appropriate; otherwise the organization documents why and applies an equivalent alternative.",
+    csfNote: "Subcategory from Appendix A (CSF Core) of NIST CSWP 29, published 26 February 2024.",
+    isoNote: "ISO/IEC 27001 is a copyrighted standard sold by ISO, so its full control wording cannot be shown or linked for free. The button opens a detailed explanation of this exact control from Advisera, a well-known ISO 27001 training and consulting company.",
+    glossaryTitle: "Key terms",
+    glossary: [
+      ["ePHI", "Electronic protected health information: any patient health information that is created, stored or sent electronically."],
+      ["EHR", "Electronic health record system: the main clinical system that holds patient records."],
+      ["Covered entity / business associate", "HIPAA terms. A covered entity is the healthcare organization. A business associate is a vendor that handles ePHI on its behalf."],
+      ["Required vs. Addressable", "HIPAA labels. Required specifications must be implemented. Addressable ones must be implemented if reasonable and appropriate; if not, the reason is documented and an equivalent measure is used. Addressable does not mean optional."],
+      ["MFA", "Multi-factor authentication: logging in with a password plus a second factor such as a phone app or token."],
+      ["RTO / RPO", "Recovery time objective (how fast a system must be restored) and recovery point objective (how much data loss is acceptable)."],
+      ["Risk and urgency scale", "Risk is rated High, Medium or Low from the impact on patient data and patient care. Urgency is the remediation deadline: Immediate, 1–2 Weeks or 1–3 Months."]
+    ],
+    foot1: "Standards text was checked against ecfr.gov (45 CFR Part 164) and NIST CSWP 29. The proposed update to the HIPAA Security Rule published in January 2025 is not final, so the checklist cites the rule currently in force.",
+    foot2: "MedNova Health Group is a fictional client created for this course project.",
+    team: "Team: "
+  },
+  ar: {
+    title: "قائمة تدقيق الأمن السيبراني",
+    client: "العميل: مجموعة ميدنوفا الصحية، مقدّم رعاية صحية دولي افتراضي (مستشفيات وخدمات طب عن بُعد) يتعامل مع المعلومات الصحية الإلكترونية المحمية (ePHI)، ومنها بيانات مرضى في الولايات المتحدة. المعايير المطبَّقة: قاعدة الأمن في HIPAA، وإطار NIST للأمن السيبراني 2.0، و ISO/IEC 27001:2022.",
+    glossaryBtn: "المصطلحات الأساسية", langBtn: "English",
+    tabChecklist: "قائمة التدقيق", tabReport: "قائمة الإجراءات حسب الأولوية",
+    progress: (d, n) => `تم تأكيد اكتمال ${d} من ${n} بنداً`,
+    open0: "مفتوح: فوري", open1: "مفتوح: أسبوع إلى أسبوعين", open2: "مفتوح: شهر إلى 3 أشهر",
+    all: "جميع المجالات", showDone: "إظهار البنود المكتملة",
+    items: (o, n) => `${o} مفتوح من ${n}`,
+    lQuestion: "سؤال التدقيق", lActions: "الإجراءات المرتبطة", lJust: "المبرّر", lRefs: "المعيار والضابط",
+    lRisk: "الخطورة", lUrg: "الأولوية الزمنية", lNote: "المشكلة القائمة / ملاحظات من الاجتماع مع العميل",
+    risk: { H: "عالية", M: "متوسطة", L: "منخفضة" },
+    urg: ["فوري", "أسبوع إلى أسبوعين", "شهر إلى 3 أشهر"],
+    riskTip: { H: "خطورة عالية: يُرجَّح أن تسبب اختراقاً خطيراً لبيانات المرضى أو توقف الرعاية.", M: "خطورة متوسطة: تُضعف الأمن بوضوح لكنها تحتاج إلى إخفاقات أخرى لتسبب ضرراً جسيماً.", L: "خطورة منخفضة: أثر مباشر محدود، وتدعم ضوابط أخرى." },
+    urgTip: ["تبدأ المعالجة الآن قبل أي شيء آخر.", "تُعالَج خلال أسبوع إلى أسبوعين.", "تُخطَّط وتُعالَج خلال شهر إلى 3 أشهر."],
+    markDone: "تحديد كمكتمل", reopen: "إعادة فتح البند", completed: "مكتمل",
+    allDone: "تم تأكيد اكتمال جميع البنود في هذا العرض. فعّل «إظهار البنود المكتملة» لرؤيتها.",
+    reportTitle: "قائمة الإجراءات غير المنجزة حسب الأولوية",
+    reportIntro: "كل بند لم يُؤكَّد اكتماله، مرتَّباً حسب الأولوية الزمنية (الأعلى أولاً) ثم حسب الخطورة. هذه هي خارطة الطريق لاجتماع استراتيجية الأعمال القادم لدى العميل.",
+    copyBtn: "نسخ كنص", copied: "تم النسخ", printBtn: "طباعة / حفظ PDF", resetBtn: "إعادة ضبط التدقيق", resetConfirm: "انقر مرة أخرى لمسح كل التقدّم",
+    thRank: "#", thItem: "الفجوة الأمنية", thDomain: "المجال", thRisk: "الخطورة", thUrg: "الأولوية", thActions: "الإجراءات", thStd: "المعايير",
+    noOpen: "لا توجد بنود غير منجزة. تم تأكيد اكتمال جميع بنود القائمة.",
+    noteLabel: "ملاحظة",
+    close: "إغلاق", openSource: "فتح المصدر الرسمي",
+    openSrc: { HIPAA: "فتح هذه الفقرة تحديداً في النص الرسمي للائحة (eCFR)", CSF: "فتح هذه الفئة الفرعية في أداة NIST المرجعية لإطار CSF 2.0", ISO: "قراءة شرح هذا الضابط (Advisera)" },
+    officialText: "النص الرسمي (بالإنجليزية)", titleOnly: "عنوان الضابط (بالإنجليزية)",
+    stdName: { HIPAA: "قاعدة الأمن في HIPAA ‏(45 CFR Part 164, Subpart C)", CSF: "إطار NIST للأمن السيبراني (CSF) 2.0", ISO: "ISO/IEC 27001:2022، الملحق A" },
+    hipaaNote: "لائحة فيدرالية أمريكية. المواصفات «المطلوبة» (Required) يجب تطبيقها. أما «القابلة للمعالجة» (Addressable) فتُطبَّق إذا كانت معقولة ومناسبة، وإلا توثّق المؤسسة السبب وتطبّق بديلاً مكافئاً.",
+    csfNote: "فئة فرعية من الملحق A (نواة الإطار) في الوثيقة NIST CSWP 29 الصادرة في 26 فبراير 2024.",
+    isoNote: "معيار ISO/IEC 27001 محميّ بحقوق النشر وتبيعه منظمة ISO، لذلك لا يمكن عرض نص الضابط الكامل أو ربطه مجاناً. يفتح الزر شرحاً مفصّلاً لهذا الضابط تحديداً من Advisera، وهي شركة معروفة في التدريب والاستشارات الخاصة بمعيار ISO 27001.",
+    glossaryTitle: "المصطلحات الأساسية",
+    glossary: [
+      ["ePHI", "المعلومات الصحية الإلكترونية المحمية: أي معلومات صحية عن المريض تُنشأ أو تُخزَّن أو تُرسَل إلكترونياً."],
+      ["EHR", "نظام السجلات الصحية الإلكترونية: النظام السريري الرئيسي الذي يحفظ سجلات المرضى."],
+      ["الجهة المشمولة / شريك الأعمال", "مصطلحان في HIPAA. الجهة المشمولة (Covered entity) هي المؤسسة الصحية، وشريك الأعمال (Business associate) هو مورّد يتعامل مع ePHI نيابة عنها."],
+      ["مطلوب / قابل للمعالجة", "تصنيفان في HIPAA. المواصفات المطلوبة (Required) يجب تطبيقها. القابلة للمعالجة (Addressable) تُطبَّق إذا كانت معقولة ومناسبة، وإلا يُوثَّق السبب ويُستخدَم إجراء مكافئ. «قابل للمعالجة» لا يعني «اختياري»."],
+      ["MFA", "المصادقة متعددة العوامل: تسجيل الدخول بكلمة مرور مع عامل ثانٍ مثل تطبيق على الهاتف أو جهاز مصادقة."],
+      ["RTO / RPO", "هدف زمن الاستعادة (السرعة المطلوبة لإعادة النظام) وهدف نقطة الاستعادة (مقدار فقدان البيانات المقبول)."],
+      ["مقياس الخطورة والأولوية", "تُقيَّم الخطورة بأنها عالية أو متوسطة أو منخفضة بحسب الأثر على بيانات المرضى ورعايتهم. الأولوية الزمنية هي مهلة المعالجة: فوري، أو أسبوع إلى أسبوعين، أو شهر إلى 3 أشهر."]
+    ],
+    foot1: "تمت مراجعة نصوص المعايير على ecfr.gov ‏(45 CFR Part 164) ووثيقة NIST CSWP 29. التحديث المقترح لقاعدة الأمن في HIPAA المنشور في يناير 2025 لم يصبح نهائياً، لذلك تستشهد القائمة بالقاعدة السارية حالياً.",
+    foot2: "مجموعة ميدنوفا الصحية عميل افتراضي أُنشئ لأغراض هذا المشروع الدراسي.",
+    team: "الفريق: "
+  }
+};
+
+
+/* Extra UI text added with the redesign */
+Object.assign(T.en, {
+  clientName: "Client: MedNova Health Group.",
+  clientDesc: "A fictional international healthcare provider (hospitals and telehealth) that handles electronic protected health information (ePHI), including for patients in the United States.",
+  railTitle: "Functional domains", lSection: "Section", lOwner: "Responsible stakeholder", thOwner: "Responsible",
+  expandAll: "Expand all items", collapseAll: "Collapse all items",
+  view: "View text", checkTip: "Mark as completed", uncheckTip: "Reopen item",
+  matrixTitle: "Open items by risk and urgency", domTitle: "Open items by domain",
+  doneLabel: "complete", openLabel: "open", darkBtn: "Dark mode", lightBtn: "Light mode"
+});
+Object.assign(T.ar, {
+  clientName: "العميل: مجموعة ميدنوفا الصحية.",
+  clientDesc: "مقدّم رعاية صحية دولي افتراضي (مستشفيات وخدمات طب عن بُعد) يتعامل مع المعلومات الصحية الإلكترونية المحمية (ePHI)، ومنها بيانات مرضى في الولايات المتحدة.",
+  railTitle: "المجالات الوظيفية", lSection: "القسم", lOwner: "الجهة المسؤولة", thOwner: "المسؤول",
+  expandAll: "توسيع جميع البنود", collapseAll: "طيّ جميع البنود",
+  view: "عرض النص", checkTip: "تحديد كمكتمل", uncheckTip: "إعادة فتح البند",
+  matrixTitle: "البنود المفتوحة حسب الخطورة والأولوية", domTitle: "البنود المفتوحة حسب المجال",
+  doneLabel: "مكتمل", openLabel: "مفتوح", darkBtn: "الوضع الداكن", lightBtn: "الوضع الفاتح"
+});
+
+const ICONS = {
+  AC: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20.5 12v2"/>',
+  NW: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+  AV: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  IR: '<path d="M12 4l9 15H3z"/><path d="M12 10v4M12 16.6v.2"/>',
+  DP: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  VN: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'
+};
+const ico = (id) => `<span class="dom-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg></span>`;
+
+/* ---------- State ---------- */
+const KEY = "mednova-audit-v1";
+const state = { lang: "en", theme: null, done: {}, notes: {}, open: { "AC-01": true }, showDone: false, domain: "all", view: "checklist" };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Theme (light / dark) ---------- */
+function isDark() {
+  const set = document.documentElement.getAttribute("data-theme");
+  if (set) return set === "dark";
+  try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; }
+}
+if (state.theme) document.documentElement.setAttribute("data-theme", state.theme);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const t = () => T[state.lang];
+const RISK_ORDER = { H: 0, M: 1, L: 2 };
+const domainOf = (item) => DOMAINS.find((k) => k.id === item.d);
+const ownerOf = (item) => OWNERS[OWNER_OF[item.id]][state.lang];
+
+/* ---------- Standards helpers ---------- */
+function refLabel(key) {
+  const r = REFS[key];
+  if (r.std === "HIPAA") return { std: "HIPAA Security Rule", code: "§ " + r.sec + r.para };
+  if (r.std === "CSF") return { std: "NIST CSF 2.0", code: r.id };
+  return { std: "ISO/IEC 27001:2022", code: r.id };
+}
+/* Deep links: each one opens the exact paragraph / subcategory / control.
+   HIPAA: eCFR paragraph link. NIST: CSF 2.0 Reference Tool (CPRT) on the subcategory.
+   ISO: Advisera's explanation page for that control (the ISO text itself is paywalled). */
+const ISO_LINKS = {
+  "A.5.9": "control-5-9-inventory-of-information",
+  "A.5.12": "control-5-12-classification-of-information",
+  "A.5.15": "control-5-15-access-control",
+  "A.5.16": "control-5-16-identity-management",
+  "A.5.18": "control-5-18-access-rights",
+  "A.5.19": "control-5-19-information-security-in-supplier-relationships",
+  "A.5.20": "control-5-20-addressing-information-security-within-supplier-agreements",
+  "A.5.21": "control-5-21-managing-information-security-in-the-ict-supply-chain",
+  "A.5.22": "control-5-22-monitoring-review-and-change-management-of-supplier-service",
+  "A.5.24": "control-5-24-information-security-incident-management-planning-and-preparation",
+  "A.5.30": "control-5-30-ict-readiness-for-business-continuity",
+  "A.6.7": "control-6-7-remote-working",
+  "A.6.8": "control-6-8-information-security-event-reporting",
+  "A.7.2": "control-7-2-physical-entry",
+  "A.7.10": "control-7-10-storage-media",
+  "A.7.14": "control-7-14-secure-disposal-or-re-use-of-equipment",
+  "A.8.5": "control-8-5-secure-authentication",
+  "A.8.7": "control-8-7-protection-against-malware",
+  "A.8.8": "control-8-8-management-of-technical-vulnerabilities",
+  "A.8.13": "control-8-13-information-backup",
+  "A.8.15": "control-8-15-logging",
+  "A.8.16": "control-8-16-monitoring-activities",
+  "A.8.20": "control-8-20-networks-security",
+  "A.8.21": "control-8-21-security-of-network-services",
+  "A.8.22": "control-8-22-segregation-of-networks",
+  "A.8.24": "control-8-24-use-of-cryptography"
+};
+function refUrl(r) {
+  if (r.std === "HIPAA") return "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-" + r.sec + "#p-" + r.sec + r.para;
+  if (r.std === "CSF") return "https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home?element=" + r.id;
+  return "https://advisera.com/iso27001/" + ISO_LINKS[r.id] + "/";
+}
+function refPlain(key) { const l = refLabel(key); return (REFS[key].std === "HIPAA" ? "HIPAA" : l.std) + " " + l.code; }
+
+/* ---------- Rendering ---------- */
+function openItems() {
+  return ITEMS.filter((i) => !state.done[i.id])
+    .sort((a, b) => a.urg - b.urg || RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || ITEMS.indexOf(a) - ITEMS.indexOf(b));
+}
+function visibleItems() {
+  return ITEMS.filter((i) => (state.domain === "all" || state.domain === i.d) && (state.showDone || !state.done[i.id]));
+}
+
+function renderStatic() {
+  const L = t();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i]").forEach((el) => { el.textContent = L[el.dataset.i]; });
+  $("btn-lang").textContent = L.langBtn;
+  $("btn-theme").textContent = isDark() ? L.lightBtn : L.darkBtn;
+  $("team").textContent = TEAM.length ? L.team + TEAM.join(" · ") : "";
+  $("show-done").checked = state.showDone;
+  $("view-checklist").hidden = state.view !== "checklist";
+  $("view-report").hidden = state.view !== "report";
+}
+
+function renderSummary() {
+  const L = t(), n = ITEMS.length, d = ITEMS.filter((i) => state.done[i.id]).length;
+  const open = openItems(), c = [0, 1, 2].map((u) => open.filter((i) => i.urg === u).length);
+  const R = 22, CIRC = 2 * Math.PI * R, pct = Math.round((d / n) * 100);
+  $("summary").innerHTML =
+    `<div class="stat prog">
+      <svg class="ring" width="58" height="58" viewBox="0 0 58 58" role="img" aria-label="${pct}%">
+        <circle class="track" cx="29" cy="29" r="${R}"/>
+        <circle class="fill" cx="29" cy="29" r="${R}" transform="rotate(-90 29 29)" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - d / n)}"/>
+        <text x="29" y="33.5" text-anchor="middle">${pct}%</text>
+      </svg>
+      <div><div class="k">${esc(L.progress(d, n))}</div><div class="l">${open.length} ${esc(L.openLabel)}</div></div>
+    </div>` +
+    [0, 1, 2].map((u) => `<div class="stat u${u}"><div class="n">${c[u]}</div><div class="l">${esc(L["open" + u])}</div></div>`).join("");
+  $("tab-checklist").innerHTML = esc(L.tabChecklist);
+  $("tab-report").innerHTML = `${esc(L.tabReport)}<span class="pill">${open.length}</span>`;
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === state.view)));
+}
+
+function renderRail() {
+  const L = t();
+  const row = (id, name, all) => {
+    const done = all.filter((i) => state.done[i.id]).length;
+    return `<button class="dom" type="button" data-domain="${id}" aria-pressed="${state.domain === id}">
+      ${id === "all" ? `<span class="dom-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>` : ico(id)}
+      <span><span class="dom-name">${esc(name)}</span>
+      <span class="dom-meta"><span class="mini"><i style="width:${(done / all.length) * 100}%"></i></span>${done}/${all.length}</span></span>
+    </button>`;
+  };
+  $("rail").innerHTML = `<div class="rail-title">${esc(L.railTitle)}</div>` + row("all", L.all, ITEMS) +
+    DOMAINS.map((d) => row(d.id, d[state.lang], ITEMS.filter((i) => i.d === d.id))).join("");
+}
+
+function cardHtml(item) {
+  const L = t(), x = item[state.lang], done = !!state.done[item.id], open = !!state.open[item.id];
+  const refs = item.refs.map((k) => { const l = refLabel(k);
+    return `<button class="ref" type="button" data-ref="${esc(k)}"><span><b>${esc(l.std)}</b>${esc(l.code)}</span><span class="ref-go">${esc(L.view)} ›</span></button>`; }).join("");
+  return `<article class="card r${item.risk}${done ? " done" : ""}${open ? " open" : ""}" id="item-${item.id}">
+    <div class="card-head">
+      <button class="check" type="button" data-toggle="${item.id}" aria-label="${esc(done ? L.uncheckTip : L.markDone)}" title="${esc(done ? L.uncheckTip : L.checkTip)}"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span></button>
+      <button class="toggle" type="button" data-expand="${item.id}" aria-expanded="${open}">
+        <span class="toggle-main"><span class="iid">${item.id}</span><span class="tldr">${esc(x.t)}</span></span>
+        <span class="badges">
+          ${done ? `<span class="badge ok">${esc(L.completed)}</span>` : ""}
+          <span class="badge r${item.risk}" data-tip="${esc(L.riskTip[item.risk])}">${esc(L.lRisk)}: ${esc(L.risk[item.risk])}</span>
+          <span class="badge u${item.urg}" data-tip="${esc(L.urgTip[item.urg])}">${esc(L.urg[item.urg])}</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="body-grid">
+        <div>
+          <div class="field"><div class="field-label">${esc(L.lQuestion)}</div><div class="question">${esc(x.q)}</div></div>
+          <div class="field"><div class="field-label">${esc(L.lActions)}</div><ol>${x.a.map((a) => `<li><span>${esc(a)}</span></li>`).join("")}</ol></div>
+          <div class="field"><div class="field-label">${esc(L.lJust)}</div><div>${esc(x.j)}</div></div>
+        </div>
+        <aside class="meta">
+          <div class="field"><div class="field-label">${esc(L.lSection)}</div><div class="val">${esc(domainOf(item)[state.lang])}</div></div>
+          <div class="field"><div class="field-label">${esc(L.lRefs)}</div><div class="refs">${refs}</div></div>
+          <div class="field"><div class="field-label">${esc(L.lRisk)} / ${esc(L.lUrg)}</div><div class="val">${esc(L.risk[item.risk])} · ${esc(L.urg[item.urg])}</div></div>
+          <div class="field"><div class="field-label">${esc(L.lOwner)}</div><div class="val">${esc(ownerOf(item))}</div></div>
+        </aside>
+      </div>
+      <div class="card-foot">
+        <div class="note"><label for="note-${item.id}">${esc(L.lNote)}</label>
+          <textarea id="note-${item.id}" data-note="${item.id}">${esc(state.notes[item.id] || "")}</textarea></div>
+        <button class="btn ${done ? "" : "primary"}" type="button" data-toggle="${item.id}">${esc(done ? L.reopen : L.markDone)}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderList() {
+  const L = t();
+  $("list").innerHTML = DOMAINS.filter((d) => state.domain === "all" || state.domain === d.id).map((d) => {
+    const all = ITEMS.filter((i) => i.d === d.id);
+    const open = all.filter((i) => !state.done[i.id]);
+    const shown = state.showDone ? all : open;
+    return `<section class="domain">
+      <div class="domain-head">${ico(d.id)}<div><h2>${esc(d[state.lang])}</h2><p>${esc(state.lang === "ar" ? d.dar : d.den)}</p></div>
+        <span class="count">${esc(L.items(open.length, all.length))}</span></div>
+      <div class="cards">${shown.length ? shown.map(cardHtml).join("") : `<div class="empty">${esc(L.allDone)}</div>`}</div>
+    </section>`;
+  }).join("");
+  const vis = visibleItems(), allOpen = vis.length > 0 && vis.every((i) => state.open[i.id]);
+  $("btn-expand").textContent = allOpen ? L.collapseAll : L.expandAll;
+  $("btn-expand").dataset.mode = allOpen ? "collapse" : "expand";
+}
+
+function renderReport() {
+  const L = t(), open = openItems();
+  if (!open.length) { $("report").innerHTML = `<div class="empty">${esc(L.noOpen)}</div>`; return; }
+
+  // Risk x urgency matrix
+  const cell = (r, u) => { const n = open.filter((i) => i.risk === r && i.urg === u).length;
+    const s = RISK_ORDER[r] + u; return `<td class="${n ? "s" + (s <= 1 ? 0 : s === 2 ? 1 : 2) : "zero"}">${n}</td>`; };
+  const matrix = `<div class="panel"><h3>${esc(L.matrixTitle)}</h3><table class="matrix">
+    <thead><tr><th></th>${[0, 1, 2].map((u) => `<th>${esc(L.urg[u])}</th>`).join("")}</tr></thead>
+    <tbody>${["H", "M", "L"].map((r) => `<tr><th class="row">${esc(L.risk[r])}</th>${[0, 1, 2].map((u) => cell(r, u)).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+  // Open items per domain, split by risk
+  const max = Math.max(...DOMAINS.map((d) => ITEMS.filter((i) => i.d === d.id).length));
+  const bars = DOMAINS.map((d) => { const o = open.filter((i) => i.d === d.id);
+    const seg = (r, c) => { const n = o.filter((i) => i.risk === r).length; return n ? `<i class="${c}" style="width:${(n / max) * 100}%"></i>` : ""; };
+    return `<div class="dbar"><span>${esc(d[state.lang])}</span><span class="track">${seg("H", "h")}${seg("M", "m")}${seg("L", "w")}</span><span class="tot">${o.length}</span></div>`; }).join("");
+  const domPanel = `<div class="panel"><h3>${esc(L.domTitle)}</h3>${bars}
+    <div class="legend"><span style="--c:var(--high)">${esc(L.risk.H)}</span><span style="--c:var(--med)">${esc(L.risk.M)}</span><span style="--c:var(--low)">${esc(L.risk.L)}</span></div></div>`;
+
+  let rows = "", lastUrg = -1, rank = 0;
+  open.forEach((item) => {
+    const x = item[state.lang];
+    if (item.urg !== lastUrg) {
+      lastUrg = item.urg;
+      rows += `<tr class="group-row g${item.urg}"><td colspan="7">${esc(L.lUrg)}: ${esc(L.urg[item.urg])}</td></tr>`;
+    }
+    rank += 1;
+    const note = (state.notes[item.id] || "").trim();
+    rows += `<tr>
+      <td class="num">${rank}</td>
+      <td><span class="iid">${item.id}</span><span class="gap">${esc(x.t)}</span>${note ? `<em>${esc(L.noteLabel)}: ${esc(note)}</em>` : ""}</td>
+      <td>${esc(domainOf(item)[state.lang])}</td>
+      <td><span class="badge r${item.risk}">${esc(L.risk[item.risk])}</span></td>
+      <td><ul>${x.a.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></td>
+      <td>${esc(ownerOf(item))}</td>
+      <td>${item.refs.map((k) => `<span class="std">${esc(refPlain(k))}</span>`).join("")}</td>
+    </tr>`;
+  });
+  $("report").innerHTML = `<div class="report-top">${matrix}${domPanel}</div>
+    <div class="table-wrap"><table class="roadmap">
+    <thead><tr><th>${esc(L.thRank)}</th><th>${esc(L.thItem)}</th><th>${esc(L.thDomain)}</th><th>${esc(L.thRisk)}</th><th>${esc(L.thActions)}</th><th>${esc(L.thOwner)}</th><th>${esc(L.thStd)}</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+function reportText() {
+  const L = t(), lines = [L.reportTitle, ""];
+  openItems().forEach((item, n) => {
+    const x = item[state.lang];
+    lines.push(`${n + 1}. [${item.id}] ${x.t}`);
+    lines.push(`   ${L.thDomain}: ${domainOf(item)[state.lang]} | ${L.lRisk}: ${L.risk[item.risk]} | ${L.lUrg}: ${L.urg[item.urg]}`);
+    lines.push(`   ${L.lOwner}: ${ownerOf(item)}`);
+    lines.push(`   ${L.thStd}: ${item.refs.map(refPlain).join("; ")}`);
+    x.a.forEach((a) => lines.push(`   - ${a}`));
+    const note = (state.notes[item.id] || "").trim();
+    if (note) lines.push(`   ${L.noteLabel}: ${note}`);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+function renderAll() { renderStatic(); renderSummary(); renderRail(); renderList(); renderReport(); }
+
+/* ---------- Modal ---------- */
+let lastFocus = null;
+function openModal(title, cite, body) {
+  lastFocus = document.activeElement;
+  $("modal").innerHTML = `<div class="modal-top"><h3 id="modal-title">${esc(title)}</h3>${cite ? `<span class="cite">${esc(cite)}</span>` : ""}</div>
+    <div class="modal-body">${body}</div>`;
+  $("overlay").classList.add("open");
+  $("modal-close").focus();
+}
+function closeModal() { $("overlay").classList.remove("open"); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
+
+function showRef(key) {
+  const L = t(), r = REFS[key], l = refLabel(key);
+  const note = r.std === "HIPAA" ? L.hipaaNote : r.std === "CSF" ? L.csfNote : L.isoNote;
+  const cite = r.std === "HIPAA" ? "45 CFR § " + r.sec + r.para : l.std + " " + l.code;
+  openModal(L.stdName[r.std], cite, `<p class="lbl">${esc(r.std === "ISO" ? L.titleOnly : L.officialText)}</p>
+    <blockquote>${esc(r.std === "ISO" ? r.title : r.text)}</blockquote>
+    <p class="hint">${esc(note)}</p>
+    <div class="modal-foot"><a class="src" href="${esc(refUrl(r))}" target="_blank" rel="noopener">${esc(L.openSrc[r.std])} ↗</a>
+    <button class="btn" type="button" id="modal-close">${esc(L.close)}</button></div>`);
+}
+function showGlossary() {
+  const L = t();
+  openModal(L.glossaryTitle, "", `<dl>${L.glossary.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+    <div class="modal-foot"><span></span><button class="btn" type="button" id="modal-close">${esc(L.close)}</button></div>`);
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("button, .overlay");
+  if (!el) return;
+  if (el.id === "overlay") { if (e.target === el) closeModal(); return; }
+  if (el.id === "modal-close") return closeModal();
+  if (el.id === "btn-lang") { state.lang = state.lang === "en" ? "ar" : "en"; save(); return renderAll(); }
+  if (el.id === "btn-glossary") return showGlossary();
+  if (el.id === "btn-theme") {
+    state.theme = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    save(); return renderStatic();
+  }
+  if (el.dataset.view) { state.view = el.dataset.view; save(); renderStatic(); renderSummary(); renderReport(); return; }
+  if (el.dataset.domain) { state.domain = el.dataset.domain; save(); renderRail(); return renderList(); }
+  if (el.dataset.ref) return showRef(el.dataset.ref);
+  if (el.dataset.expand) {
+    const id = el.dataset.expand;
+    if (state.open[id]) delete state.open[id]; else state.open[id] = true;
+    save(); return renderList();
+  }
+  if (el.id === "btn-expand") {
+    const expand = el.dataset.mode === "expand";
+    visibleItems().forEach((i) => { if (expand) state.open[i.id] = true; else delete state.open[i.id]; });
+    save(); return renderList();
+  }
+  if (el.dataset.toggle) {
+    const id = el.dataset.toggle;
+    if (state.done[id]) delete state.done[id]; else { state.done[id] = true; delete state.open[id]; }
+    save(); renderSummary(); renderRail(); renderList(); renderReport(); return;
+  }
+  if (el.id === "btn-copy") {
+    const L = t();
+    const ok = () => { el.textContent = L.copied; setTimeout(() => { el.textContent = L.copyBtn; }, 1500); };
+    try { navigator.clipboard.writeText(reportText()).then(ok, () => {}); } catch (err) {}
+    return;
+  }
+  if (el.id === "btn-print") { try { window.print(); } catch (err) {} return; }
+  if (el.id === "btn-reset") {
+    if (el.dataset.armed) { state.done = {}; state.notes = {}; state.open = { "AC-01": true }; save(); renderAll(); return; }
+    el.dataset.armed = "1"; el.textContent = t().resetConfirm;
+    setTimeout(() => { delete el.dataset.armed; el.textContent = t().resetBtn; }, 4000);
+  }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "show-done") { state.showDone = e.target.checked; save(); renderList(); }
+});
+document.addEventListener("input", (e) => {
+  const id = e.target.dataset && e.target.dataset.note;
+  if (id) { state.notes[id] = e.target.value; save(); renderReport(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+/* Printing only works when the page is opened directly (not embedded in a preview frame). */
+try { if (window.self === window.top) $("btn-print").hidden = false; } catch (e) {}
+
+renderAll();
+</script>
+</body>
+</html>
